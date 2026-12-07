@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDMAS - Espace Client</title>
+<style>
+:root {
+  --blue:#102A43;
+  --orange:#F58220;
+  --white:#FFFFFF;
+  --bg:#F2F5F9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#243447;
+}
+header{
+  background:var(--blue);
+  color:white;
+  padding:23px 18px;
+  border-bottom:5px solid var(--orange);
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px}
+.container{
+  width:100%;
+  max-width:850px;
+  margin:25px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  border-radius:13px;
+  padding:20px;
+  margin-bottom:17px;
+  box-shadow:0 3px 12px #102a4310;
+}
+h2{color:var(--blue);font-size:19px}
+label{display:block;margin:13px 0 6px;font-weight:bold}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #ccd4dc;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  border:0;
+  border-radius:8px;
+  padding:13px 18px;
+  background:var(--orange);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{width:100%;margin-top:18px}
+.secondary{background:var(--blue)}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.stat{
+  background:#edf2f7;
+  border-left:4px solid var(--orange);
+  border-radius:8px;
+  padding:15px;
+}
+.stat small{color:#526477}
+.stat strong{
+  display:block;
+  margin-top:9px;
+  font-size:19px;
+  color:var(--blue);
+  overflow-wrap:anywhere;
+}
+.line{
+  padding:12px 0;
+  border-bottom:1px solid #e6eaf0;
+}
+.muted{color:#66788a;font-size:13px}
+.hidden{display:none!important}
+#message{margin-top:14px;font-size:14px;line-height:1.5}
+footer{text-align:center;color:#758397;padding:25px;font-size:12px}
+@media(max-width:480px){
+ .grid{grid-template-columns:1fr}
+ .container{margin:12px auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>REDMAS</h1>
+  <p>ESPACE DE SUIVI CLIENT</p>
+</header>
+
+<main class="container">
+
+<section id="loginSection" class="card">
+  <h2>Bienvenue dans votre espace</h2>
+  <p class="muted">Connectez-vous pour consulter votre dossier REDMAS.</p>
+
+  <form id="loginForm">
+    <label for="identifier">Matricule client ou e-mail administrateur</label>
+    <input id="identifier" required autocomplete="username"
+      placeholder="Ex. REDMAS-0001">
+
+    <label for="password">Mot de passe personnel</label>
+    <input id="password" type="password" required
+      autocomplete="current-password" placeholder="Votre mot de passe">
+
+    <button class="primary" id="loginButton" type="submit">
+      Se connecter
+    </button>
+  </form>
+  <div id="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
+    <h2>Mon espace personnel</h2>
+    <p id="welcome">Bienvenue sur REDMAS.</p>
+    <p class="muted" id="matriculeDisplay"></p>
+    <button class="secondary" id="logoutButton">Déconnexion</button>
+  </div>
+
+  <div class="card">
+    <h2>Ma situation financière</h2>
+    <div class="grid">
+      <div class="stat">
+        <small>Montant du contrat</small>
+        <strong id="contractAmount">—</strong>
+      </div>
+      <div class="stat">
+        <small>Total déjà payé</small>
+        <strong id="paidAmount">—</strong>
+      </div>
+      <div class="stat">
+        <small>Solde restant</small>
+        <strong id="remainingAmount">—</strong>
+      </div>
+      <div class="stat">
+        <small>État du dossier</small>
+        <strong id="status">—</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mon contrat et mon équipement</h2>
+    <div class="line">Équipement : <strong id="equipment">—</strong></div>
+    <div class="line">Date du contrat : <strong id="contractDate">—</strong></div>
+    <div class="line">Durée : <strong id="duration">—</strong></div>
+    <div class="line">Versement prévu : <strong id="installment">—</strong></div>
+    <div class="line">Prochaine échéance : <strong id="nextDue">—</strong></div>
+  </div>
+
+  <div class="card">
+    <h2>Historique de mes paiements</h2>
+    <div id="paymentHistory" class="muted">
+      Chargement des paiements...
+    </div>
+  </div>
+</section>
+
+<section id="adminSection" class="hidden">
+  <div class="card">
+    <h2>Espace administrateur REDMAS</h2>
+    <p>Votre compte possède les droits administrateur reconnus par Firebase.</p>
+    <p class="muted">
+      La gestion des comptes clients et des paiements sera activée
+      après installation des fonctions sécurisées.
+    </p>
+    <button class="secondary" disabled>Créer un compte client</button>
+    <button class="secondary" disabled>Enregistrer un paiement</button>
+    <button class="secondary" disabled>Consulter les dossiers</button>
+  </div>
+</section>
+
+</main>
+
+<footer>REDMAS — La solution pour l'emploi et l'autonomie</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDaiT3J6p8iJ3WBCikwXxwX5DRQI3uapWs",
+  authDomain: "reseau-developpement.firebaseapp.com",
+  databaseURL: "https://reseau-developpement-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "reseau-developpement",
+  storageBucket: "reseau-developpement.firebasestorage.app",
+  messagingSenderId: "308292986522",
+  appId: "1:308292986522:web:a76da1d4d33757bce66123",
+  measurementId: "G-80CK9300LE"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+const $ = id => document.getElementById(id);
+
+function message(text, error=false) {
+  $("message").textContent = text;
+  $("message").style.color = error ? "#bd2929" : "#176b43";
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("fr-FR") + " FCFA";
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const identifier = $("identifier").value.trim();
+  const password = $("password").value;
+  const button = $("loginButton");
+
+  button.disabled = true;
+  message("Connexion en cours...");
+
+  try {
+    // Le matricule sera associé à une adresse interne
+    // créée par la fonction sécurisée d'administration.
+    const email = identifier.includes("@")
+      ? identifier
+      : identifier.toLowerCase() + "@clients.redmas.local";
+
+    await auth.signInWithEmailAndPassword(email, password);
+    message("");
+  } catch (error) {
+    message("Connexion impossible. Vérifiez votre matricule et votre mot de passe.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+auth.onAuthStateChanged(async user => {
+  $("loginSection").classList.toggle("hidden", !!user);
+  $("dashboard").classList.add("hidden");
+  $("adminSection").classList.add("hidden");
+
+  if (!user) return;
+
+  try {
+    const token = await user.getIdTokenResult(true);
+    if (token.claims.admin === true) {
+      $("adminSection").classList.remove("hidden");
+      return;
+    }
+
+    const snapshot = await db.ref("clients/" + user.uid).once("value");
+    if (!snapshot.exists()) {
+      await auth.signOut();
+      message("Votre dossier client n'est pas encore disponible.", true);
+      return;
+    }
+
+    const data = snapshot.val();
+    $("dashboard").classList.remove("hidden");
+
+    $("welcome").textContent = "Bienvenue " + (data.name || "cher client");
+    $("matriculeDisplay").textContent = "Matricule : " + (data.matricule || "—");
+
+    const contract = data.contract || {};
+    const payments = data.payments || {};
+    const total = Number(contract.total || 0);
+
+    const paymentList = Object.values(payments);
+    const paid = paymentList.reduce(
+      (sum, payment) => sum + Number(payment.amount || 0), 0
+    );
+    const remaining = Math.max(0, total - paid);
+
+    $("contractAmount").textContent = money(total);
+    $("paidAmount").textContent = money(paid);
+    $("remainingAmount").textContent = money(remaining);
+    $("status").textContent = remaining === 0 ? "Soldé" : (data.status || "En cours");
+
+    $("equipment").textContent = contract.equipment || "—";
+    $("contractDate").textContent = contract.date || "—";
+    $("duration").textContent = contract.duration || "—";
+    $("installment").textContent = money(contract.installment);
+    $("nextDue").textContent = contract.nextDue || "—";
+
+    const history = $("paymentHistory");
+    history.replaceChildren();
+
+    if (!paymentList.length) {
+      history.textContent = "Aucun paiement enregistré.";
+    } else {
+      paymentList.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+      paymentList.forEach(payment => {
+        const item = document.createElement("div");
+        item.className = "line";
+        item.textContent =
+          (payment.date || "Date non précisée") + " — " +
+          money(payment.amount) + " — Reçu : " +
+          (payment.receipt || "Non renseigné");
+        history.appendChild(item);
+      });
+    }
+
+  } catch (error) {
+    console.error(error);
+    await auth.signOut();
+    message("Impossible de charger votre dossier. Vérifiez les autorisations Firebase.", true);
+  }
+});
+
+$("logoutButton").addEventListener("click", () => auth.signOut());
+</script>
+</body>
+</html>
