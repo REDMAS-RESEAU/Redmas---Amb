@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REDMAS - Espace Client</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<style>
+:root{--orange:#f28c00;--navy:#102b50;--bg:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:16px Arial,sans-serif;color:#172235}
+header{background:var(--navy);color:white;padding:20px;border-bottom:5px solid var(--orange)}
+header h2{margin:0;color:#ffad32}
+main{max-width:850px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 4px 15px #102b5015}
+h3{color:var(--navy)}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{background:var(--orange);color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px}
+button.secondary{background:var(--navy)}
+button.danger{background:#b42318}
+.hidden{display:none}
+.stat{background:#edf3fa;padding:15px;border-radius:9px;margin:8px 0}
+.stat strong{color:var(--navy)}
+.small{color:#64748b;font-size:13px}
+.notice{padding:12px;background:#fff3dc;border-radius:8px;margin:12px 0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h2>REDMAS</h2>
+<div>ESPACE CLIENT ET GESTION</div>
+</header>
+<main>
+<section id="login" class="card">
+<h3>Connexion REDMAS</h3>
+<p>Accédez à votre dossier personnel.</p>
+<label>Matricule ou adresse administrateur</label>
+<input id="identifiant" placeholder="Votre matricule ou email">
+<label>Mot de passe</label>
+<input id="password" type="password" placeholder="Votre mot de passe">
+<button onclick="connexion()">Se connecter</button>
+<p id="message" class="notice hidden"></p>
+<p class="small">Votre accès est personnel et confidentiel.</p>
+</section>
+
+<section id="client" class="hidden">
+<div class="card">
+<h3>Mon espace personnel</h3>
+<p id="welcome"></p>
+<div class="stat">Matricule : <strong id="matricule"></strong></div>
+<div class="stat">Équipement : <strong id="equipment"></strong></div>
+<div class="stat">Montant du contrat : <strong id="total"></strong> FCFA</div>
+<div class="stat">Total payé : <strong id="paid"></strong> FCFA</div>
+<div class="stat">Reste à payer : <strong id="balance"></strong> FCFA</div>
+<div class="stat">Échéance : <strong id="frequency"></strong></div>
+</div>
+<div class="card">
+<h3>Historique de mes paiements</h3>
+<div id="paymentHistory"></div>
+</div>
+<button class="secondary" onclick="deconnexion()">Déconnexion</button>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card">
+<h3>Administration REDMAS</h3>
+<p>Gestion des dossiers clients.</p>
+<button class="secondary" onclick="chargerClients()">Actualiser les clients</button>
+<div id="clientList"></div>
+</div>
+
+<div class="card">
+<h3>Créer un dossier client</h3>
+<label>Nom complet</label>
+<input id="newName" placeholder="Nom du client">
+<label>Téléphone</label>
+<input id="newPhone" placeholder="Téléphone">
+<label>Matricule unique</label>
+<input id="newMatricule" placeholder="Exemple : RM001">
+<label>Mot de passe provisoire</label>
+<input id="newPassword" type="password" placeholder="Minimum 6 caractères">
+<label>Équipement attribué</label>
+<input id="newEquipment" placeholder="Machine à coudre, moulin...">
+<label>Montant total du contrat (FCFA)</label>
+<input id="newTotal" type="number" min="0">
+<label>Montant de chaque paiement (FCFA)</label>
+<input id="newAmount" type="number" min="0">
+<label>Fréquence</label>
+<select id="newFrequency">
+<option value="Hebdomadaire">Hebdomadaire</option>
+<option value="Mensuelle">Mensuelle</option>
+<option value="Quotidienne">Quotidienne</option>
+</select>
+<button onclick="creerClient()">Créer le compte client</button>
+<p id="adminMessage"></p>
+</div>
+
+<div class="card">
+<h3>Enregistrer un paiement</h3>
+<label>Matricule du client</label>
+<input id="payMatricule" placeholder="Matricule">
+<label>Montant reçu (FCFA)</label>
+<input id="payAmount" type="number" min="1">
+<label>Date du paiement</label>
+<input id="payDate" type="date">
+<button onclick="enregistrerPaiement()">Valider le paiement</button>
+<p id="payMessage"></p>
+</div>
+<button class="danger" onclick="deconnexion()">Déconnexion administrateur</button>
+</section>
+</main>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyDaiT3J6p8iJ3WBCikwXxwX5DRQI3uapWs",
+authDomain: "reseau-developpement.firebaseapp.com",
+databaseURL: "https://reseau-developpement-default-rtdb.europe-west1.firebasedatabase.app",
+projectId: "reseau-developpement",
+storageBucket: "reseau-developpement.firebasestorage.app",
+messagingSenderId: "308292986522",
+appId: "1:308292986522:web:a76da1d4d33757bce66123",
+measurementId: "G-80CK9300LE"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+const ADMIN_UID = "4CXHgqKkMnPPTkdUWDpIuzaXYg03";
+
+let currentUid = null;
+let currentMatricule = null;
+
+function el(id){return document.getElementById(id)}
+function money(n){return Number(n||0).toLocaleString("fr-FR")}
+function safe(s){
+return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function show(id){el(id).classList.remove("hidden")}
+function hide(id){el(id).classList.add("hidden")}
+
+async function connexion(){
+const id=el("identifiant").value.trim();
+const password=el("password").value;
+if(!id||!password){return erreur("message","Remplissez tous les champs.");}
+const email=id.includes("@")?id:id.toLowerCase()+"@clients.redmas.local";
+try{
+await auth.signInWithEmailAndPassword(email,password);
+}catch(e){erreur("message","Connexion impossible : vérifiez votre matricule et votre mot de passe.");}
+}
+
+function erreur(id,msg){
+el(id).textContent=msg;
+show(id);
+}
+
+auth.onAuthStateChanged(async user=>{
+hide("login");hide("client");hide("admin");
+if(!user){show("login");return;}
+currentUid=user.uid;
+if(user.uid===ADMIN_UID){
+show("admin");
+chargerClients();
+}else{
+try{
+const snap=await db.ref("clients/"+user.uid).get();
+if(!snap.exists()){await auth.signOut();erreur("message","Dossier client introuvable.");return;}
+afficherClient(snap.val());
+}catch(e){await auth.signOut();erreur("message","Impossible de charger votre dossier.");}
+}
+});
+
+async function afficherClient(c){
+currentMatricule=c.matricule||"";
+el("welcome").textContent="Bienvenue, "+(c.nom||"Client REDMAS");
+el("matricule").textContent=c.matricule||"";
+el("equipment").textContent=c.equipement||"Non renseigné";
+el("total").textContent=money(c.total);
+el("frequency").textContent=c.frequence||"Non renseignée";
+const payments=c.payments||{};
+const paid=Object.values(payments).reduce((s,p)=>s+Number(p.montant||0),0);
+el("paid").textContent=money(paid);
+el("balance").textContent=money(Math.max(0,Number(c.total||0)-paid));
+el("paymentHistory").innerHTML="";
+Object.values(payments).forEach(p=>{
+el("paymentHistory").innerHTML+=`<div class="stat">${safe(p.date)} — <strong>${money(p.montant)} FCFA</strong></div>`;
+});
+show("client");
+}
+
+async function creerClient(){
+const nom=el("newName").value.trim();
+const phone=el("newPhone").value.trim();
+const matricule=el("newMatricule").value.trim().toUpperCase();
+const password=el("newPassword").value;
+const equipement=el("newEquipment").value.trim();
+const total=Number(el("newTotal").value);
+const montant=Number(el("newAmount").value);
+const frequence=el("newFrequency").value;
+if(!nom||!matricule||!equipement||password.length<6||!total||!montant){
+return erreur("adminMessage","Vérifiez les informations. Le mot de passe doit avoir au moins 6 caractères.");
+}
+try{
+const existing=await db.ref("matricules/"+matricule).get();
+if(existing.exists())return erreur("adminMessage","Ce matricule existe déjà.");
+const secondary=firebase.initializeApp(firebaseConfig,"creationClient");
+const cred=await secondary.auth().createUserWithEmailAndPassword(matricule.toLowerCase()+"@clients.redmas.local",password);
+const uid=cred.user.uid;
+await db.ref("clients/"+uid).set({
+nom,telephone:phone,matricule,equipement,total,montantPaiement:montant,frequence,
+payments:{},createdAt:new Date().toISOString()
+});
+await db.ref("matricules/"+matricule).set(uid);
+await secondary.auth().signOut();
+await secondary.delete();
+erreur("adminMessage","Compte client créé avec succès. Matricule : "+matricule);
+chargerClients();
+}catch(e){
+erreur("adminMessage","Erreur : "+e.message);
+}
+}
+
+async function chargerClients(){
+try{
+const snap=await db.ref("clients").get();
+el("clientList").innerHTML="";
+if(!snap.exists()){el("clientList").textContent="Aucun client enregistré.";return;}
+snap.forEach(child=>{
+const c=child.val();
+const payments=Object.values(c.payments||{});
+const paid=payments.reduce((s,p)=>s+Number(p.montant||0),0);
+const reste=Math.max(0,Number(c.total||0)-paid);
+el("clientList").innerHTML+=`<div class="stat"><strong>${safe(c.nom)}</strong><br>Matricule : ${safe(c.matricule)}<br>Équipement : ${safe(c.equipement)}<br>Payé : ${money(paid)} FCFA<br>Reste : ${money(reste)} FCFA</div>`;
+});
+}catch(e){erreur("adminMessage","Erreur de chargement : "+e.message);}
+}
+
+async function enregistrerPaiement(){
+const matricule=el("payMatricule").value.trim().toUpperCase();
+const montant=Number(el("payAmount").value);
+const date=el("payDate").value;
+if(!matricule||montant<=0||!date)return erreur("payMessage","Remplissez tous les champs.");
+try{
+const s=await db.ref("matricules/"+matricule).get();
+if(!s.exists())return erreur("payMessage","Matricule introuvable.");
+const uid=s.val();
+const ref=db.ref("clients/"+uid);
+const snap=await ref.get();
+const c=snap.val();
+const payments=c.payments||{};
+const paid=Object.values(payments).reduce((sum,p)=>sum+Number(p.montant||0),0);
+if(paid+montant>Number(c.total||0))return erreur("payMessage","Ce paiement dépasse le reste du contrat.");
+await ref.child("payments").push({montant,date,createdAt:new Date().toISOString()});
+erreur("payMessage","Paiement enregistré avec succès.");
+chargerClients();
+}catch(e){erreur("payMessage","Erreur : "+e.message);}
+}
+
+async function deconnexion(){
+await auth.signOut();
+}
+</script>
+</body>
+  </html>
+  
