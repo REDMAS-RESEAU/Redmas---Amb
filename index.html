@@ -698,4 +698,144 @@ function renderLeaderboard(results){
 const root=$("leaderboard");
 root.innerHTML="";
 const ranked=Object.values(results)
-.
+..filter(r=>r.published===true)
+.sort((a,b)=>b.score-a.score);
+
+if(!ranked.length){
+root.textContent="Aucun résultat publié.";
+return;
+}
+
+const table=document.createElement("table");
+const head=document.createElement("tr");
+["Rang","Participant","Score"].forEach(v=>{
+const th=document.createElement("th");
+th.textContent=v;
+head.appendChild(th);
+});
+table.appendChild(head);
+
+ranked.forEach((p,i)=>{
+const tr=document.createElement("tr");
+[i+1,p.name,p.score+"/10 000"].forEach(v=>{
+const td=document.createElement("td");
+td.textContent=v;
+tr.appendChild(td);
+});
+table.appendChild(tr);
+});
+root.appendChild(table);
+}
+
+// PUBLICATION GÉNÉRALE DES RÉSULTATS
+$("publishResults").onclick=async()=>{
+try{
+if(!isAdmin()){
+throw new Error("Accès administrateur requis.");
+}
+
+const [pSnap,qSnap,cSnap,pubSnap]=await Promise.all([
+get(ref(db,"participants")),
+get(ref(db,"questionsPublic")),
+get(ref(db,"corrections")),
+get(ref(db,"parametres/resultatsPublies"))
+]);
+
+if(pubSnap.val()===true){
+throw new Error("Les résultats sont déjà publiés.");
+}
+
+const participants=pSnap.exists()?pSnap.val():{};
+const qs=qSnap.exists()?qSnap.val():{};
+const corrections=cSnap.exists()?cSnap.val():{};
+
+const questionIds=Object.keys(qs);
+
+if(questionIds.length!==10){
+throw new Error("Il faut enregistrer les 10 questions.");
+}
+
+const results={};
+const names=Object.entries(participants);
+
+if(!names.length){
+throw new Error("Aucun participant inscrit.");
+}
+
+for(const [uid,p] of names){
+
+let score=0;
+
+for(const qid of questionIds){
+const points=corrections[uid]?.[qid]?.points;
+
+if(typeof points!=="number" ||
+!Number.isInteger(points) ||
+points<0 || points>1000){
+throw new Error(
+"Il manque des notes pour "+(p.name||p.email)
+);
+}
+
+score+=points;
+}
+
+results[uid]={
+name:p.name||p.email||"Participant",
+score,
+maxScore:10000,
+published:true,
+publishedAt:Date.now()
+};
+}
+
+// Publication simultanée pour tous les participants
+const changes={};
+changes["resultats"]=results;
+changes["parametres/resultatsPublies"]=true;
+
+await update(ref(db),changes);
+
+showMessage("Les résultats officiels REDMAS sont publiés !");
+await loadAdminData();
+
+}catch(e){
+showMessage(friendlyError(e),true);
+}
+};
+
+// FIN DU PROGRAMME
+</script>
+
+<script>
+(function () {
+  function showSection(id) {
+    ["home", "participantAuth", "adminAuth", "participantPanel", "adminPanel"].forEach(function (secId) {
+      var el = document.getElementById(secId);
+      if (el) el.classList.add("hidden");
+    });
+    var target = document.getElementById(id);
+    if (target) target.classList.remove("hidden");
+  }
+
+  var btnP = document.getElementById("showParticipant");
+  var btnA = document.getElementById("showAdmin");
+  if (btnP) btnP.addEventListener("click", function () { showSection("participantAuth"); });
+  if (btnA) btnA.addEventListener("click", function () { showSection("adminAuth"); });
+
+  document.querySelectorAll(".back").forEach(function (btn) {
+    btn.addEventListener("click", function () { showSection("home"); });
+  });
+
+  window.addEventListener("error", function (ev) {
+    var box = document.getElementById("message");
+    if (box) {
+      box.textContent = "Erreur script : " + (ev.message || "voir console");
+      box.className = "card notice error";
+      box.classList.remove("hidden");
+    }
+  });
+})();
+</script>
+</body>
+</html>
