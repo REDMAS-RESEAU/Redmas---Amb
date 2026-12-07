@@ -511,10 +511,9 @@ questionIndex===9?"Terminer l'examen":"Question suivante";
 $("answer").disabled=false;
 $("submitAnswer").disabled=false;
 showMessage("Réponse enregistrée ou correction indisponible : "+friendlyError(e),true);
-}else{
+}finally{
 saving=false;
-}
-}
+  }
 
 $("submitAnswer").onclick=async()=>{
 if(awaitingNext){
