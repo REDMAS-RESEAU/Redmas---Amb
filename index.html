@@ -807,35 +807,5 @@ showMessage(friendlyError(e),true);
 // FIN DU PROGRAMME
 </script>
 
-<script>
-(function () {
-  function showSection(id) {
-    ["home", "participantAuth", "adminAuth", "participantPanel", "adminPanel"].forEach(function (secId) {
-      var el = document.getElementById(secId);
-      if (el) el.classList.add("hidden");
-    });
-    var target = document.getElementById(id);
-    if (target) target.classList.remove("hidden");
-  }
-
-  var btnP = document.getElementById("showParticipant");
-  var btnA = document.getElementById("showAdmin");
-  if (btnP) btnP.addEventListener("click", function () { showSection("participantAuth"); });
-  if (btnA) btnA.addEventListener("click", function () { showSection("adminAuth"); });
-
-  document.querySelectorAll(".back").forEach(function (btn) {
-    btn.addEventListener("click", function () { showSection("home"); });
-  });
-
-  window.addEventListener("error", function (ev) {
-    var box = document.getElementById("message");
-    if (box) {
-      box.textContent = "Erreur script : " + (ev.message || "voir console");
-      box.className = "card notice error";
-      box.classList.remove("hidden");
-    }
-  });
-})();
-</script>
 </body>
 </html>
