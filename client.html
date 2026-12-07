@@ -1,324 +1,750 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REDMAS - Espace Client</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>REDMAS — Formation des ambassadeurs</title>
+
 <style>
-:root {
-  --blue:#102A43;
-  --orange:#F58220;
-  --white:#FFFFFF;
-  --bg:#F2F5F9;
+:root{
+--orange:#f28c00;--navy:#102b50;
+--bg:#f4f6fa;--ink:#172235;
+--muted:#64748b;--line:#dce3ec
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:#243447;
+margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.5 system-ui,sans-serif
 }
 header{
-  background:var(--blue);
-  color:white;
-  padding:23px 18px;
-  border-bottom:5px solid var(--orange);
+background:var(--navy);color:white;padding:20px 16px;
+border-bottom:5px solid var(--orange)
 }
-header h1{margin:0;font-size:25px}
-header p{margin:7px 0 0;font-size:13px}
-.container{
-  width:100%;
-  max-width:850px;
-  margin:25px auto;
-  padding:15px;
-}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+.brand{font-weight:900;letter-spacing:2px;color:#ffad32;font-size:26px}
+.sub{font-weight:700}
+main{max-width:980px;margin:24px auto;padding:0 16px}
 .card{
-  background:white;
-  border-radius:13px;
-  padding:20px;
-  margin-bottom:17px;
-  box-shadow:0 3px 12px #102a4310;
+background:white;border:1px solid var(--line);
+border-radius:16px;padding:20px;margin-bottom:16px;
+box-shadow:0 5px 20px #102b500c
 }
-h2{color:var(--blue);font-size:19px}
-label{display:block;margin:13px 0 6px;font-weight:bold}
-input{
-  width:100%;
-  padding:13px;
-  border:1px solid #ccd4dc;
-  border-radius:8px;
-  font-size:16px;
+h1,h2,h3{color:var(--navy);line-height:1.2}
+h1{font-size:25px}
+h2{font-size:20px;margin-top:0}
+label{display:block;font-weight:650;margin:12px 0 5px}
+input,textarea{
+width:100%;padding:12px;border:1px solid #cbd5e1;
+border-radius:9px;font:inherit
 }
+textarea{min-height:90px}
 button{
-  border:0;
-  border-radius:8px;
-  padding:13px 18px;
-  background:var(--orange);
-  color:white;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
+border:0;border-radius:9px;padding:12px 16px;
+font:inherit;font-weight:750;cursor:pointer;
+background:var(--orange);color:#172235;margin:8px 6px 0 0
 }
+button.secondary{background:var(--navy);color:white}
+button.light{background:#e8eef6;color:var(--navy)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.primary{width:100%;margin-top:18px}
-.secondary{background:var(--blue)}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.stat{
-  background:#edf2f7;
-  border-left:4px solid var(--orange);
-  border-radius:8px;
-  padding:15px;
-}
-.stat small{color:#526477}
-.stat strong{
-  display:block;
-  margin-top:9px;
-  font-size:19px;
-  color:var(--blue);
-  overflow-wrap:anywhere;
-}
-.line{
-  padding:12px 0;
-  border-bottom:1px solid #e6eaf0;
-}
-.muted{color:#66788a;font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:210px}
 .hidden{display:none!important}
-#message{margin-top:14px;font-size:14px;line-height:1.5}
-footer{text-align:center;color:#758397;padding:25px;font-size:12px}
-@media(max-width:480px){
- .grid{grid-template-columns:1fr}
- .container{margin:12px auto}
+.muted{color:var(--muted)}
+.notice{
+padding:12px;border-radius:10px;background:#fff6e8;
+border:1px solid #f6d6a7;color:#744300
+}
+.error{background:#fff0f0;border-color:#ffcaca;color:#9b1c1c}
+.success{background:#edfff4;border-color:#b9ebca;color:#176536}
+.pill{
+display:inline-block;padding:4px 9px;border-radius:999px;
+background:#e8eef6;color:var(--navy);
+font-size:13px;font-weight:700
+}
+.question{
+border:1px solid var(--line);border-radius:12px;
+padding:15px;margin:12px 0
+}
+.timer{font-size:22px;font-weight:900;color:var(--orange)}
+.bar{height:10px;background:#e5eaf1;border-radius:10px;overflow:hidden}
+.bar>div{
+height:100%;background:var(--orange);width:100%;
+transition:width 1s linear
+}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.small{font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.publish{
+background:var(--orange);color:#172235;
+font-size:18px;width:100%;padding:17px
+}
+@media(max-width:600px){
+.card{padding:16px}.brand{font-size:23px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
-  <h1>REDMAS</h1>
-  <p>ESPACE DE SUIVI CLIENT</p>
+<div class="wrap">
+<div class="brand">REDMAS</div>
+<div class="sub">FORMATION DES AMBASSADEURS</div>
+</div>
 </header>
 
-<main class="container">
+<main>
+<div id="message" class="card hidden" role="status"></div>
 
-<section id="loginSection" class="card">
-  <h2>Bienvenue dans votre espace</h2>
-  <p class="muted">Connectez-vous pour consulter votre dossier REDMAS.</p>
-
-  <form id="loginForm">
-    <label for="identifier">Matricule client ou e-mail administrateur</label>
-    <input id="identifier" required autocomplete="username"
-      placeholder="Ex. REDMAS-0001">
-
-    <label for="password">Mot de passe personnel</label>
-    <input id="password" type="password" required
-      autocomplete="current-password" placeholder="Votre mot de passe">
-
-    <button class="primary" id="loginButton" type="submit">
-      Se connecter
-    </button>
-  </form>
-  <div id="message"></div>
+<section id="home" class="card">
+<h1>Bienvenue sur la plateforme REDMAS</h1>
+<p class="muted">Choisissez votre espace de connexion.</p>
+<button id="showParticipant">Espace participant</button>
+<button id="showAdmin" class="secondary">Espace administration</button>
 </section>
 
-<section id="dashboard" class="hidden">
-  <div class="card">
-    <h2>Mon espace personnel</h2>
-    <p id="welcome">Bienvenue sur REDMAS.</p>
-    <p class="muted" id="matriculeDisplay"></p>
-    <button class="secondary" id="logoutButton">Déconnexion</button>
-  </div>
-
-  <div class="card">
-    <h2>Ma situation financière</h2>
-    <div class="grid">
-      <div class="stat">
-        <small>Montant du contrat</small>
-        <strong id="contractAmount">—</strong>
-      </div>
-      <div class="stat">
-        <small>Total déjà payé</small>
-        <strong id="paidAmount">—</strong>
-      </div>
-      <div class="stat">
-        <small>Solde restant</small>
-        <strong id="remainingAmount">—</strong>
-      </div>
-      <div class="stat">
-        <small>État du dossier</small>
-        <strong id="status">—</strong>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Mon contrat et mon équipement</h2>
-    <div class="line">Équipement : <strong id="equipment">—</strong></div>
-    <div class="line">Date du contrat : <strong id="contractDate">—</strong></div>
-    <div class="line">Durée : <strong id="duration">—</strong></div>
-    <div class="line">Versement prévu : <strong id="installment">—</strong></div>
-    <div class="line">Prochaine échéance : <strong id="nextDue">—</strong></div>
-  </div>
-
-  <div class="card">
-    <h2>Historique de mes paiements</h2>
-    <div id="paymentHistory" class="muted">
-      Chargement des paiements...
-    </div>
-  </div>
+<section id="participantAuth" class="card hidden">
+<h2>Espace participant</h2>
+<label>Nom complet (inscription)</label>
+<input id="pName" placeholder="Votre nom complet">
+<label>Adresse e-mail</label>
+<input id="pEmail" type="email" placeholder="nom@exemple.com">
+<label>Mot de passe</label>
+<input id="pPassword" type="password" minlength="6">
+<button id="pRegister">Créer mon compte</button>
+<button id="pLogin" class="secondary">Me connecter</button>
+<button class="light back">Retour</button>
 </section>
 
-<section id="adminSection" class="hidden">
-  <div class="card">
-    <h2>Espace administrateur REDMAS</h2>
-    <p>Votre compte possède les droits administrateur reconnus par Firebase.</p>
-    <p class="muted">
-      La gestion des comptes clients et des paiements sera activée
-      après installation des fonctions sécurisées.
-    </p>
-    <button class="secondary" disabled>Créer un compte client</button>
-    <button class="secondary" disabled>Enregistrer un paiement</button>
-    <button class="secondary" disabled>Consulter les dossiers</button>
-  </div>
+<section id="adminAuth" class="card hidden">
+<h2>Espace administration</h2>
+<div class="notice">Connexion réservée à l'administrateur REDMAS.</div>
+<label>Adresse e-mail administrateur</label>
+<input id="aEmail" type="email">
+<label>Mot de passe</label>
+<input id="aPassword" type="password">
+<button id="aLogin" class="secondary">Connexion administrateur</button>
+<button class="light back">Retour</button>
 </section>
 
+<section id="participantPanel" class="card hidden">
+<div class="row">
+<div>
+<h2>Mon espace participant</h2>
+<div id="participantName" class="muted"></div>
+</div>
+<div style="text-align:right">
+<span class="pill">Confidentiel</span><br>
+<button id="pLogout" class="light">Déconnexion</button>
+</div>
+</div>
+
+<div id="participantStatus" class="notice">
+Chargement de la formation…
+</div>
+
+<div id="quizArea" class="hidden">
+<div class="row">
+<div><span id="qProgress" class="pill"></span></div>
+<div style="text-align:right">
+<span class="timer" id="timer">30 s</span>
+</div>
+</div>
+<div class="bar"><div id="timerBar"></div></div>
+
+<div class="question">
+<h3 id="qText"></h3>
+<label>Votre réponse</label>
+<textarea id="answer" placeholder="Écrivez votre réponse ici…"></textarea>
+</div>
+
+<div id="correctionBox" class="notice hidden"></div>
+<button id="submitAnswer">Valider ma réponse</button>
+</div>
+
+<div id="participantLeaderboard" class="hidden">
+<h2>Classement général REDMAS</h2>
+<div id="publicLeaderboard"></div>
+</div>
+</section>
+
+<section id="adminPanel" class="card hidden">
+<div class="row">
+<div>
+<h2>Tableau de bord administrateur</h2>
+<div class="muted">Gestion privée de la formation REDMAS</div>
+</div>
+<div style="text-align:right">
+<span class="pill">Administration</span><br>
+<button id="aLogout" class="light">Déconnexion</button>
+</div>
+</div>
+
+<div class="notice">
+Chaque question vaut 1 000 points. Le classement reste invisible jusqu'à sa publication générale.
+</div>
+
+<h3>Ajouter une question</h3>
+<label>Énoncé de la question</label>
+<textarea id="newQuestion" placeholder="Saisir la question"></textarea>
+<label>Bonne réponse / éléments attendus</label>
+<textarea id="newAnswer" placeholder="Saisir la réponse attendue"></textarea>
+<button id="addQuestion">Enregistrer la question</button>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+
+<h3>Participants et réponses</h3>
+<button id="refreshAdmin" class="secondary">Actualiser les données</button>
+<div id="adminData" class="muted">Chargement des données…</div>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+
+<h3>Publication générale</h3>
+<div id="publicationStatus" class="notice">
+Les résultats ne sont pas encore publiés.
+</div>
+<button id="publishResults" class="publish">
+PUBLIER LES RÉSULTATS
+</button>
+
+<h3>Classement général REDMAS</h3>
+<div id="leaderboard">Aucun résultat publié.</div>
+</section>
 </main>
 
-<footer>REDMAS — La solution pour l'emploi et l'autonomie</footer>
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+import {
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-<script>
+import {
+getDatabase,ref,get,set,update,onValue
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDaiT3J6p8iJ3WBCikwXxwX5DRQI3uapWs",
-  authDomain: "reseau-developpement.firebaseapp.com",
-  databaseURL: "https://reseau-developpement-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "reseau-developpement",
-  storageBucket: "reseau-developpement.firebasestorage.app",
-  messagingSenderId: "308292986522",
-  appId: "1:308292986522:web:a76da1d4d33757bce66123",
-  measurementId: "G-80CK9300LE"
+apiKey:"AIzaSyDaiT3J6p8iJ3WBCikwXxw5DRQI3uapWs",
+authDomain:"reseau-developpement.firebaseapp.com",
+databaseURL:"https://reseau-developpement-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"reseau-developpement",
+storageBucket:"reseau-developpement.firebasestorage.app",
+messagingSenderId:"308292986522",
+appId:"1:308292986522:web:a76da1d4d33757bce66123",
+measurementId:"G-80CK9300LE"
 };
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
+const ADMIN_UID="4CXHgqKkMnPPTkdUWDpIuzaXYg03";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let questions=[];
+let questionIndex=0;
+let timerHandle=null;
+let secondsLeft=30;
+let saving=false;
+let awaitingNext=false;
+let participantAnswers={};
+let publicationListenerStarted=false;
 
-function message(text, error=false) {
-  $("message").textContent = text;
-  $("message").style.color = error ? "#bd2929" : "#176b43";
+function isAdmin(){
+return !!auth.currentUser && auth.currentUser.uid===ADMIN_UID;
 }
 
-function money(value) {
-  return Number(value || 0).toLocaleString("fr-FR") + " FCFA";
+function showMessage(text,isError=false){
+const box=$("message");
+box.textContent=text;
+box.className="card notice "+(isError?"error":"success");
+box.classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
 }
 
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const identifier = $("identifier").value.trim();
-  const password = $("password").value;
-  const button = $("loginButton");
+function hideAll(){
+["home","participantAuth","adminAuth","participantPanel","adminPanel"]
+.forEach(id=>$(id).classList.add("hidden"));
+}
 
-  button.disabled = true;
-  message("Connexion en cours...");
+function show(id){
+hideAll();
+$(id).classList.remove("hidden");
+}
 
-  try {
-    // Le matricule sera associé à une adresse interne
-    // créée par la fonction sécurisée d'administration.
-    const email = identifier.includes("@")
-      ? identifier
-      : identifier.toLowerCase() + "@clients.redmas.local";
+function friendlyError(e){
+const messages={
+"auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
+"auth/invalid-email":"Adresse e-mail invalide.",
+"auth/weak-password":"Le mot de passe doit contenir au moins 6 caractères.",
+"auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
+"auth/operation-not-allowed":"Activez Email/Password dans Firebase Authentication."
+};
+return messages[e.code]||e.message||"Une erreur est survenue.";
+}
 
-    await auth.signInWithEmailAndPassword(email, password);
-    message("");
-  } catch (error) {
-    message("Connexion impossible. Vérifiez votre matricule et votre mot de passe.", true);
-  } finally {
-    button.disabled = false;
-  }
+$("showParticipant").onclick=()=>show("participantAuth");
+$("showAdmin").onclick=()=>show("adminAuth");
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));
+
+$("pRegister").onclick=async()=>{
+try{
+const name=$("pName").value.trim();
+const email=$("pEmail").value.trim();
+const password=$("pPassword").value;
+if(!name||!email||!password)throw new Error("Remplissez tous les champs.");
+if(password.length<6)throw new Error("Mot de passe : 6 caractères minimum.");
+
+const cred=await createUserWithEmailAndPassword(auth,email,password);
+await set(ref(db,"participants/"+cred.user.uid),{
+name,email,createdAt:Date.now()
+});
+showMessage("Compte créé. Bienvenue chez REDMAS.");
+}catch(e){showMessage(friendlyError(e),true);}
+};
+
+$("pLogin").onclick=async()=>{
+try{
+const email=$("pEmail").value.trim();
+const password=$("pPassword").value;
+if(!email||!password)throw new Error("Renseignez votre e-mail et votre mot de passe.");
+await signInWithEmailAndPassword(auth,email,password);
+}catch(e){showMessage(friendlyError(e),true);}
+};
+
+$("aLogin").onclick=async()=>{
+try{
+const email=$("aEmail").value.trim();
+const password=$("aPassword").value;
+if(!email||!password)throw new Error("Renseignez l'e-mail et le mot de passe administrateur.");
+const cred=await signInWithEmailAndPassword(auth,email,password);
+if(cred.user.uid!==ADMIN_UID){
+await signOut(auth);
+throw new Error("Ce compte ne possède pas les droits administrateur.");
+}
+showMessage("Bienvenue dans l'administration REDMAS.");
+}catch(e){showMessage(friendlyError(e),true);}
+};
+
+$("pLogout").onclick=()=>signOut(auth);
+$("aLogout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+clearInterval(timerHandle);
+if(!user){show("home");return;}
+
+if(user.uid===ADMIN_UID){
+show("adminPanel");
+await loadAdminData();
+return;
+}
+
+show("participantPanel");
+try{
+const profile=await get(ref(db,"participants/"+user.uid));
+$("participantName").textContent=profile.exists()?profile.val().name:user.email;
+startPublicationListener();
+await loadQuiz(user);
+}catch(e){showMessage(friendlyError(e),true);}
 });
 
-auth.onAuthStateChanged(async user => {
-  $("loginSection").classList.toggle("hidden", !!user);
-  $("dashboard").classList.add("hidden");
-  $("adminSection").classList.add("hidden");
+// CLASSEMENT PUBLIC : SURVEILLANCE DE LA PUBLICATION
+function startPublicationListener(){
+if(publicationListenerStarted)return;
+publicationListenerStarted=true;
 
-  if (!user) return;
+onValue(ref(db,"parametres/resultatsPublies"),async snap=>{
+if(snap.val()===true && auth.currentUser && !isAdmin()){
+await loadPublicLeaderboard();
+}
+});
+}
 
-  try {
-    const token = await user.getIdTokenResult(true);
-    if (token.claims.admin === true) {
-      $("adminSection").classList.remove("hidden");
-      return;
-    }
+async function loadPublicLeaderboard(){
+try{
+const snap=await get(ref(db,"resultats"));
+const data=snap.exists()?snap.val():{};
+const ranked=Object.values(data)
+.filter(r=>r.published===true)
+.sort((a,b)=>b.score-a.score);
 
-    const snapshot = await db.ref("clients/" + user.uid).once("value");
-    if (!snapshot.exists()) {
-      await auth.signOut();
-      message("Votre dossier client n'est pas encore disponible.", true);
-      return;
-    }
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent="Les résultats officiels REDMAS sont publiés !";
+$("participantLeaderboard").classList.remove("hidden");
 
-    const data = snapshot.val();
-    $("dashboard").classList.remove("hidden");
+const root=$("publicLeaderboard");
+root.innerHTML="";
 
-    $("welcome").textContent = "Bienvenue " + (data.name || "cher client");
-    $("matriculeDisplay").textContent = "Matricule : " + (data.matricule || "—");
+if(!ranked.length){
+root.textContent="Aucun résultat disponible.";
+return;
+}
 
-    const contract = data.contract || {};
-    const payments = data.payments || {};
-    const total = Number(contract.total || 0);
+const table=document.createElement("table");
+const head=document.createElement("tr");
+["Rang","Participant","Score"].forEach(v=>{
+const th=document.createElement("th");
+th.textContent=v;
+head.appendChild(th);
+});
+table.appendChild(head);
 
-    const paymentList = Object.values(payments);
-    const paid = paymentList.reduce(
-      (sum, payment) => sum + Number(payment.amount || 0), 0
-    );
-    const remaining = Math.max(0, total - paid);
+ranked.forEach((p,i)=>{
+const tr=document.createElement("tr");
+[i+1,p.name,p.score+"/10 000"].forEach(v=>{
+const td=document.createElement("td");
+td.textContent=v;
+tr.appendChild(td);
+});
+table.appendChild(tr);
+});
+root.appendChild(table);
+}catch(e){showMessage(friendlyError(e),true);}
+}
 
-    $("contractAmount").textContent = money(total);
-    $("paidAmount").textContent = money(paid);
-    $("remainingAmount").textContent = money(remaining);
-    $("status").textContent = remaining === 0 ? "Soldé" : (data.status || "En cours");
+// CHARGEMENT QUESTIONS
+async function loadQuiz(user){
+const [qSnap,rSnap,pubSnap]=await Promise.all([
+get(ref(db,"questionsPublic")),
+get(ref(db,"reponses/"+user.uid)),
+get(ref(db,"parametres/resultatsPublies"))
+]);
 
-    $("equipment").textContent = contract.equipment || "—";
-    $("contractDate").textContent = contract.date || "—";
-    $("duration").textContent = contract.duration || "—";
-    $("installment").textContent = money(contract.installment);
-    $("nextDue").textContent = contract.nextDue || "—";
+questions=qSnap.exists()
+?Object.entries(qSnap.val())
+.map(([id,v])=>({id,...v}))
+.sort((a,b)=>(a.order||0)-(b.order||0))
+:[];
 
-    const history = $("paymentHistory");
-    history.replaceChildren();
+participantAnswers=rSnap.exists()?rSnap.val():{};
 
-    if (!paymentList.length) {
-      history.textContent = "Aucun paiement enregistré.";
-    } else {
-      paymentList.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
-      paymentList.forEach(payment => {
-        const item = document.createElement("div");
-        item.className = "line";
-        item.textContent =
-          (payment.date || "Date non précisée") + " — " +
-          money(payment.amount) + " — Reçu : " +
-          (payment.receipt || "Non renseigné");
-        history.appendChild(item);
-      });
-    }
+if(pubSnap.val()===true){
+await loadPublicLeaderboard();
+return;
+}
 
-  } catch (error) {
-    console.error(error);
-    await auth.signOut();
-    message("Impossible de charger votre dossier. Vérifiez les autorisations Firebase.", true);
-  }
+$("participantLeaderboard").classList.add("hidden");
+
+if(questions.length!==10){
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent=
+"La formation sera ouverte lorsque les 10 questions seront enregistrées.";
+return;
+}
+
+questionIndex=questions.findIndex(q=>!participantAnswers[q.id]);
+
+if(questionIndex===-1){
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent=
+"Vos 10 réponses sont enregistrées. Vous recevrez le classement après publication officielle.";
+return;
+}
+
+$("participantStatus").classList.add("hidden");
+$("quizArea").classList.remove("hidden");
+showQuestion();
+}
+
+// CHRONOMETRE
+function showQuestion(){
+clearInterval(timerHandle);
+awaitingNext=false;
+
+const q=questions[questionIndex];
+if(!q)return;
+
+$("correctionBox").classList.add("hidden");
+$("answer").disabled=false;
+$("answer").value="";
+$("submitAnswer").disabled=false;
+$("submitAnswer").textContent="Valider ma réponse";
+
+$("qProgress").textContent=`Question ${questionIndex+1} sur 10`;
+$("qText").textContent=q.text;
+
+secondsLeft=30;
+updateTimer();
+
+timerHandle=setInterval(()=>{
+secondsLeft--;
+updateTimer();
+if(secondsLeft<=0)submitCurrent(true);
+},1000);
+}
+
+function updateTimer(){
+$("timer").textContent=secondsLeft+" s";
+$("timerBar").style.width=Math.max(0,secondsLeft/30*100)+"%";
+}
+
+// VALIDATION ET AFFICHAGE DE LA BONNE REPONSE
+async function submitCurrent(timedOut=false){
+if(saving||awaitingNext)return;
+const user=auth.currentUser;
+if(!user||isAdmin())return;
+if(questionIndex>=questions.length)return;
+
+saving=true;
+clearInterval(timerHandle);
+$("submitAnswer").disabled=true;
+$("answer").disabled=true;
+
+try{
+const q=questions[questionIndex];
+const response={
+answer:$("answer").value.trim(),
+submittedAt:Date.now(),
+timedOut:!!timedOut
+};
+
+await set(ref(db,`reponses/${user.uid}/${q.id}`),response);
+participantAnswers[q.id]=response;
+
+const keySnap=await get(ref(db,`answerKeys/${q.id}`));
+const correctAnswer=keySnap.exists()?keySnap.val().answer:"Correction non disponible.";
+
+$("correctionBox").textContent=
+"Bonne réponse : "+correctAnswer;
+$("correctionBox").classList.remove("hidden");
+
+awaitingNext=true;
+$("submitAnswer").disabled=false;
+$("submitAnswer").textContent=
+questionIndex===9?"Terminer l'examen":"Question suivante";
+
+}catch(e){
+$("answer").disabled=false;
+$("submitAnswer").disabled=false;
+showMessage("Réponse enregistrée ou correction indisponible : "+friendlyError(e),true);
+}finally{
+saving=false;
+}
+}
+
+$("submitAnswer").onclick=async()=>{
+if(awaitingNext){
+if(questionIndex===9){
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent=
+"Examen terminé ! Vos réponses sont enregistrées confidentiellement. Attendez la publication des résultats.";
+return;
+}
+questionIndex++;
+showQuestion();
+}else{
+await submitCurrent(false);
+}
+};
+
+// AJOUT QUESTIONS
+$("addQuestion").onclick=async()=>{
+try{
+if(!isAdmin())throw new Error("Accès administrateur requis.");
+const text=$("newQuestion").value.trim();
+const answer=$("newAnswer").value.trim();
+if(!text||!answer)throw new Error("Remplissez les deux champs.");
+
+const snap=await get(ref(db,"questionsPublic"));
+const existing=snap.exists()?snap.val():{};
+const count=Object.keys(existing).length;
+if(count>=10)throw new Error("Les 10 questions sont déjà enregistrées.");
+
+const id="q"+String(count+1).padStart(2,"0");
+if(existing[id])throw new Error("Cette question existe déjà.");
+
+const changes={};
+changes[`questionsPublic/${id}`]={text,order:count+1};
+changes[`answerKeys/${id}`]={answer};
+await update(ref(db),changes);
+
+$("newQuestion").value="";
+$("newAnswer").value="";
+showMessage("Question "+(count+1)+" enregistrée.");
+await loadAdminData();
+}catch(e){showMessage(friendlyError(e),true);}
+};
+
+// ADMINISTRATION ET NOTATION
+$("refreshAdmin").onclick=loadAdminData;
+
+async function loadAdminData(){
+try{
+if(!isAdmin())throw new Error("Accès administrateur requis.");
+
+const [pSnap,qSnap,rSnap,cSnap,pubSnap,resSnap]=await Promise.all([
+get(ref(db,"participants")),
+get(ref(db,"questionsPublic")),
+get(ref(db,"reponses")),
+get(ref(db,"corrections")),
+get(ref(db,"parametres/resultatsPublies")),
+get(ref(db,"resultats"))
+]);
+
+const participants=pSnap.exists()?pSnap.val():{};
+const qs=qSnap.exists()?qSnap.val():{};
+const responses=rSnap.exists()?rSnap.val():{};
+const corrections=cSnap.exists()?cSnap.val():{};
+const published=pubSnap.val()===true;
+
+$("publicationStatus").textContent=published
+?"Les résultats ont déjà été publiés."
+:"Les résultats ne sont pas encore publiés.";
+
+$("publishResults").disabled=published;
+
+const root=$("adminData");
+root.innerHTML="";
+
+const orderedQuestions=Object.entries(qs)
+.sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+
+const names=Object.entries(participants);
+if(!names.length){
+root.textContent="Aucun participant inscrit.";
+}else{
+names.forEach(([uid,p])=>{
+const section=document.createElement("div");
+section.className="item";
+
+const title=document.createElement("h3");
+title.textContent=p.name||p.email||uid;
+section.appendChild(title);
+
+const email=document.createElement("div");
+email.className="muted small";
+email.textContent=p.email||"";
+section.appendChild(email);
+
+let total=0;
+let graded=0;
+let answered=0;
+
+orderedQuestions.forEach(([qid,q])=>{
+const response=responses[uid]?.[qid];
+const saved=corrections[uid]?.[qid]?.points;
+
+const block=document.createElement("div");
+block.className="question";
+
+const qtitle=document.createElement("strong");
+qtitle.textContent=q.text;
+block.appendChild(qtitle);
+
+const answer=document.createElement("p");
+answer.textContent="Réponse : "+(response?.answer||"Pas encore répondu");
+block.appendChild(answer);
+
+const label=document.createElement("label");
+label.textContent="Note sur 1 000 points";
+block.appendChild(label);
+
+const grade=document.createElement("input");
+grade.type="number";
+grade.min="0";
+grade.max="1000";
+grade.step="1";
+grade.placeholder="Ex. 850";
+grade.value=typeof saved==="number"?saved:"";
+grade.disabled=published;
+block.appendChild(grade);
+
+const save=document.createElement("button");
+save.textContent="Enregistrer la note";
+save.disabled=published||!response;
+
+save.onclick=async()=>{
+try{
+if(!isAdmin())throw new Error("Accès administrateur requis.");
+const n=Number(grade.value);
+if(grade.value===""||!Number.isInteger(n)||n<0||n>1000)
+throw new Error("Entrez un nombre entier entre 0 et 1 000.");
+
+await set(ref(db,`corrections/${uid}/${qid}`),{
+points:n,correctedAt:Date.now()
+});
+showMessage("Note enregistrée.");
+await loadAdminData();
+}catch(e){showMessage(friendlyError(e),true);}
+};
+block.appendChild(save);
+section.appendChild(block);
+
+if(response)answered++;
+if(typeof saved==="number"){total+=saved;graded++;}
 });
 
-$("logoutButton").addEventListener("click", () => auth.signOut());
+const summary=document.createElement("p");
+summary.textContent=
+`Réponses : ${answered}/10 — Notes attribuées : ${graded}/10 — Total : ${total}/10 000`;
+section.appendChild(summary);
+root.appendChild(section);
+});
+}
+
+// CLASSEMENT ADMIN
+renderLeaderboard(resSnap.exists()?resSnap.val():{});
+
+}catch(e){showMessage(friendlyError(e),true);}
+}
+
+function renderLeaderboard(results){
+const root=$("leaderboard");
+root.innerHTML="";
+const ranked=Object.values(results)
+// Publication simultanée pour tous les participants
+const changes={};
+changes["resultats"]=results;
+changes["parametres/resultatsPublies"]=true;
+
+await update(ref(db),changes);
+
+showMessage("Les résultats officiels REDMAS sont publiés !");
+await loadAdminData();
+
+}catch(e){
+showMessage(friendlyError(e),true);
+}
+};
+
+// FIN DU PROGRAMME
+</script>
+
+<script>
+(function () {
+  function showSection(id) {
+    ["home", "participantAuth", "adminAuth", "participantPanel", "adminPanel"].forEach(function (secId) {
+      var el = document.getElementById(secId);
+      if (el) el.classList.add("hidden");
+    });
+    var target = document.getElementById(id);
+    if (target) target.classList.remove("hidden");
+  }
+
+  var btnP = document.getElementById("showParticipant");
+  var btnA = document.getElementById("showAdmin");
+  if (btnP) btnP.addEventListener("click", function () { showSection("participantAuth"); });
+  if (btnA) btnA.addEventListener("click", function () { showSection("adminAuth"); });
+
+  document.querySelectorAll(".back").forEach(function (btn) {
+    btn.addEventListener("click", function () { showSection("home"); });
+  });
+
+  window.addEventListener("error", function (ev) {
+    var box = document.getElementById("message");
+    if (box) {
+      box.textContent = "Erreur script : " + (ev.message || "voir console");
+      box.className = "card notice error";
+      box.classList.remove("hidden");
+    }
+  });
+})();
 </script>
 </body>
 </html>
