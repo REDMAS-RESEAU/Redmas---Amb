@@ -1,270 +1,429 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REDMAS - Espace Client</title>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f233d">
+<title>REDMAS | Mon Espace Client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--orange:#f28c00;--navy:#102b50;--bg:#f4f6fa}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font:16px Arial,sans-serif;color:#172235}
-header{background:var(--navy);color:white;padding:20px;border-bottom:5px solid var(--orange)}
-header h2{margin:0;color:#ffad32}
-main{max-width:850px;margin:25px auto;padding:0 15px}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:16px;box-shadow:0 4px 15px #102b5015}
-h3{color:var(--navy)}
-label{display:block;font-weight:bold;margin:12px 0 5px}
-input,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-button{background:var(--orange);color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px}
-button.secondary{background:var(--navy)}
-button.danger{background:#b42318}
-.hidden{display:none}
-.stat{background:#edf3fa;padding:15px;border-radius:9px;margin:8px 0}
-.stat strong{color:var(--navy)}
-.small{color:#64748b;font-size:13px}
-.notice{padding:12px;background:#fff3dc;border-radius:8px;margin:12px 0}
-table{width:100%;border-collapse:collapse}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+:root{
+  --navy:#0f233d;
+  --navy-light:#1e4370;
+  --orange:#f58220;
+  --orange-hover:#e06d0c;
+  --bg:#f8fafc;
+  --white:#fff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:rgba(15,35,61,.09);
+  --green:#10b981;
+  --shadow-sm:0 4px 12px rgba(15,35,61,.04);
+  --shadow-md:0 12px 30px -8px rgba(15,35,61,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+.container{width:min(1040px,92%);margin:auto}
+.tabular{font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
+
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(255,255,255,.08)}
+.topbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-badge{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--orange),#ff9f43);display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand strong{font-size:18px;font-weight:800;display:block;line-height:1.1}
+.brand small{font-size:10px;color:#94a3b8;letter-spacing:1.6px;font-weight:600}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:10px;border:0;font-weight:600;font-size:13px;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-orange:hover{background:var(--orange-hover)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.btn-light{background:#f1f5f9;color:var(--navy);border:1px solid var(--border)}
+
+.login-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:28px 16px}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:var(--shadow-md)}
+.login-card h1{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.login-card p{font-size:13.5px;color:var(--muted);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px;outline:none}
+.field input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,35,61,.08)}
+.error-msg{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
+
+main{padding:32px 0 64px}
+.client-top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.client-top h1{font-size:25px;font-weight:800;color:var(--navy)}
+.client-top p{font-size:14px;color:var(--muted)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm)}
+.stat small{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat strong{display:block;font-size:20px;font-weight:800;color:var(--navy);margin-top:6px}
+
+.progress-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm);margin-bottom:26px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--navy)}
+.progress-bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ff9f43);border-radius:999px;transition:width .35s ease}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow-md);margin-bottom:24px}
+.card h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:0 12px 12px;border-bottom:1px solid var(--border)}
+td{padding:13px 12px;font-size:13.5px;border-bottom:1px solid #f1f5f9}
+.badge-paid{background:rgba(16,185,129,.12);color:#047857;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
+.badge-pending{background:#fff7ed;color:#c2410c;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-block}
+.receipt-btn{background:#f1f5f9;color:var(--navy);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.receipt-btn:hover{background:#e2e8f0}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,35,61,.55);place-items:center;padding:16px;z-index:100}
+.modal-bg.open{display:grid}
+.receipt-card{width:100%;max-width:460px;background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 48px -12px rgba(15,35,61,.25)}
+.receipt-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #cbd5e1;padding-bottom:14px;margin-bottom:16px}
+.receipt-row{display:flex;justify-content:space-between;margin:8px 0;font-size:14px}
+.receipt-row span:first-child{color:var(--muted)}
+.receipt-row strong{color:var(--navy)}
+
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.stats-grid{grid-template-columns:1fr}.client-top h1{font-size:21px}}
+@media print{
+  header,main,.receipt-actions{display:none !important}
+  .modal-bg{display:block !important;position:static;background:none;padding:0}
+  .receipt-card{box-shadow:none;border:1px solid #e2e8f0;max-width:100%}
+}
 </style>
 </head>
 <body>
+
 <header>
-<h2>REDMAS</h2>
-<div>ESPACE CLIENT ET GESTION</div>
+  <div class="container topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">R</div>
+      <div>
+        <strong>REDMAS</strong>
+        <small>ESPACE CLIENT</small>
+      </div>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <a href="index.html" class="btn btn-ghost">Accueil</a>
+      <button type="button" class="btn btn-light hidden" id="logoutBtn">Déconnexion</button>
+    </div>
+  </div>
 </header>
-<main>
-<section id="login" class="card">
-<h3>Connexion REDMAS</h3>
-<p>Accédez à votre dossier personnel.</p>
-<label>Matricule ou adresse administrateur</label>
-<input id="identifiant" placeholder="Votre matricule ou email">
-<label>Mot de passe</label>
-<input id="password" type="password" placeholder="Votre mot de passe">
-<button onclick="connexion()">Se connecter</button>
-<p id="message" class="notice hidden"></p>
-<p class="small">Votre accès est personnel et confidentiel.</p>
+
+<section id="loginSection" class="login-wrap">
+  <div class="login-card">
+    <h1>Consulter mon dossier</h1>
+    <p>Saisissez votre matricule REDMAS et votre code secret pour voir vos échéances et reçus.</p>
+    <div id="loginError" class="error-msg"></div>
+    <form id="clientLoginForm">
+      <div class="field">
+        <label for="clientCodeInput">Matricule / Code Client</label>
+        <input type="text" id="clientCodeInput" placeholder="Ex. RDM2026002" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="clientPinInput">Code secret</label>
+        <input type="password" id="clientPinInput" placeholder="Votre code secret" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-orange" id="clientLoginBtn" style="width:100%">Accéder à mon espace</button>
+    </form>
+  </div>
 </section>
 
-<section id="client" class="hidden">
-<div class="card">
-<h3>Mon espace personnel</h3>
-<p id="welcome"></p>
-<div class="stat">Matricule : <strong id="matricule"></strong></div>
-<div class="stat">Équipement : <strong id="equipment"></strong></div>
-<div class="stat">Montant du contrat : <strong id="total"></strong> FCFA</div>
-<div class="stat">Total payé : <strong id="paid"></strong> FCFA</div>
-<div class="stat">Reste à payer : <strong id="balance"></strong> FCFA</div>
-<div class="stat">Échéance : <strong id="frequency"></strong></div>
-</div>
-<div class="card">
-<h3>Historique de mes paiements</h3>
-<div id="paymentHistory"></div>
-</div>
-<button class="secondary" onclick="deconnexion()">Déconnexion</button>
-</section>
+<main id="clientDashboard" class="container hidden">
+  <div class="client-top">
+    <div>
+      <h1 id="clientGreeting">Bonjour Client</h1>
+      <p id="clientMeta">Matricule • Équipement • Plan</p>
+    </div>
+  </div>
 
-<section id="admin" class="hidden">
-<div class="card">
-<h3>Administration REDMAS</h3>
-<p>Gestion des dossiers clients.</p>
-<button class="secondary" onclick="chargerClients()">Actualiser les clients</button>
-<div id="clientList"></div>
-</div>
+  <div class="stats-grid tabular">
+    <div class="stat">
+      <small>Montant total</small>
+      <strong id="statTotal">0 FCFA</strong>
+    </div>
+    <div class="stat">
+      <small>Déjà réglé</small>
+      <strong id="statPaid" style="color:#047857">0 FCFA</strong>
+    </div>
+    <div class="stat">
+      <small>Reste à payer</small>
+      <strong id="statRemain" style="color:#c2410c">0 FCFA</strong>
+    </div>
+    <div class="stat">
+      <small>Prochaine échéance</small>
+      <strong id="statNextDate">-</strong>
+    </div>
+  </div>
 
-<div class="card">
-<h3>Créer un dossier client</h3>
-<label>Nom complet</label>
-<input id="newName" placeholder="Nom du client">
-<label>Téléphone</label>
-<input id="newPhone" placeholder="Téléphone">
-<label>Matricule unique</label>
-<input id="newMatricule" placeholder="Exemple : RM001">
-<label>Mot de passe provisoire</label>
-<input id="newPassword" type="password" placeholder="Minimum 6 caractères">
-<label>Équipement attribué</label>
-<input id="newEquipment" placeholder="Machine à coudre, moulin...">
-<label>Montant total du contrat (FCFA)</label>
-<input id="newTotal" type="number" min="0">
-<label>Montant de chaque paiement (FCFA)</label>
-<input id="newAmount" type="number" min="0">
-<label>Fréquence</label>
-<select id="newFrequency">
-<option value="Hebdomadaire">Hebdomadaire</option>
-<option value="Mensuelle">Mensuelle</option>
-<option value="Quotidienne">Quotidienne</option>
-</select>
-<button onclick="creerClient()">Créer le compte client</button>
-<p id="adminMessage"></p>
-</div>
+  <div class="progress-card">
+    <div class="progress-head">
+      <span id="progressLabel">Progression : 0 / 32 échéances</span>
+      <span id="progressPercent" class="tabular">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
 
-<div class="card">
-<h3>Enregistrer un paiement</h3>
-<label>Matricule du client</label>
-<input id="payMatricule" placeholder="Matricule">
-<label>Montant reçu (FCFA)</label>
-<input id="payAmount" type="number" min="1">
-<label>Date du paiement</label>
-<input id="payDate" type="date">
-<button onclick="enregistrerPaiement()">Valider le paiement</button>
-<p id="payMessage"></p>
-</div>
-<button class="danger" onclick="deconnexion()">Déconnexion administrateur</button>
-</section>
+  <section class="card">
+    <h2>Mes reçus de versement</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Montant</th>
+            <th>Reçu</th>
+          </tr>
+        </thead>
+        <tbody id="receiptsBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu disponible.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Mon échéancier détaillé</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Date prévue</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted)">Aucune échéance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
-<script>
-const firebaseConfig = {
-apiKey: "AIzaSyDaiT3J6p8iJ3WBCikwXxwX5DRQI3uapWs",
-authDomain: "reseau-developpement.firebaseapp.com",
-databaseURL: "https://reseau-developpement-default-rtdb.europe-west1.firebasedatabase.app",
-projectId: "reseau-developpement",
-storageBucket: "reseau-developpement.firebasestorage.app",
-messagingSenderId: "308292986522",
-appId: "1:308292986522:web:a76da1d4d33757bce66123",
-measurementId: "G-80CK9300LE"
-};
+<div id="receiptModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="receipt-card" onclick="event.stopPropagation()">
+    <div class="receipt-head">
+      <div>
+        <strong style="font-size:17px;color:var(--navy)">REÇU OFFICIEL REDMAS</strong>
+        <div style="font-size:12px;color:var(--muted)">Bureau d'Ifangni • Attestation de versement</div>
+      </div>
+      <span class="badge-paid">PAYÉ</span>
+    </div>
+    <div id="receiptBody" class="tabular"></div>
+    <div class="receipt-actions" style="display:flex;gap:10px;margin-top:20px">
+      <button type="button" class="btn btn-orange" style="flex:1" onclick="window.print()">Imprimer / PDF</button>
+      <button type="button" class="btn btn-light" onclick="document.getElementById('receiptModal').classList.remove('open')">Fermer</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { db, doc, getDoc } from "./firebase.js";
+import {
+  updateDoc,
+  serverTimestamp,
+  increment
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-const ADMIN_UID = "4CXHgqKkMnPPTkdUWDpIuzaXYg03";
+const COLLECTION_NAME = "clients";
+const $ = id => document.getElementById(id);
 
-let currentUid = null;
-let currentMatricule = null;
+let currentClient = null;
+let currentReceipts = [];
 
-function el(id){return document.getElementById(id)}
-function money(n){return Number(n||0).toLocaleString("fr-FR")}
-function safe(s){
-return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function show(id){el(id).classList.remove("hidden")}
-function hide(id){el(id).classList.add("hidden")}
-
-async function connexion(){
-const id=el("identifiant").value.trim();
-const password=el("password").value;
-if(!id||!password){return erreur("message","Remplissez tous les champs.");}
-const email=id.includes("@")?id:id.toLowerCase()+"@clients.redmas.local";
-try{
-await auth.signInWithEmailAndPassword(email,password);
-}catch(e){erreur("message","Connexion impossible : vérifiez votre matricule et votre mot de passe.");}
+function formatFCFA(value) {
+  const n = Number(value) || 0;
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
 }
 
-function erreur(id,msg){
-el(id).textContent=msg;
-show(id);
+function formatDateFR(value) {
+  if (!value) return "Non définie";
+  const parts = String(value).split("-");
+  if (parts.length !== 3) return value;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-auth.onAuthStateChanged(async user=>{
-hide("login");hide("client");hide("admin");
-if(!user){show("login");return;}
-currentUid=user.uid;
-if(user.uid===ADMIN_UID){
-show("admin");
-chargerClients();
-}else{
-try{
-const snap=await db.ref("clients/"+user.uid).get();
-if(!snap.exists()){await auth.signOut();erreur("message","Dossier client introuvable.");return;}
-afficherClient(snap.val());
-}catch(e){await auth.signOut();erreur("message","Impossible de charger votre dossier.");}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
+
+function showError(msg) {
+  const el = $("loginError");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function hideError() {
+  const el = $("loginError");
+  el.style.display = "none";
+}
+
+async function recordClientLogin(clientCode) {
+  const cleanCode = String(clientCode || "").trim().toUpperCase();
+  if (!cleanCode) return;
+  try {
+    await updateDoc(doc(db, COLLECTION_NAME, cleanCode), {
+      lastLoginAt: serverTimestamp(),
+      loginCount: increment(1)
+    });
+  } catch (err) {
+    console.warn("Suivi de connexion non enregistré :", err);
+  }
+}
+
+function openReceipt(index) {
+  const r = currentReceipts[index];
+  if (!r || !currentClient) return;
+  $("receiptBody").innerHTML = `
+    <div class="receipt-row"><span>Référence</span><strong>${escapeHTML(r.ref || "-")}</strong></div>
+    <div class="receipt-row"><span>Client</span><strong>${escapeHTML(currentClient.name)} (${escapeHTML(currentClient.code)})</strong></div>
+    <div class="receipt-row"><span>Équipement</span><strong>${escapeHTML(currentClient.equipment)}</strong></div>
+    <div class="receipt-row"><span>Date</span><strong>${escapeHTML(r.date || "-")}</strong></div>
+    <div class="receipt-row"><span>Mode</span><strong>${escapeHTML(r.mode || "-")}</strong></div>
+    <div class="receipt-row" style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px">
+      <span>Montant versé</span>
+      <strong style="font-size:17px;color:#047857">${formatFCFA(r.amount)}</strong>
+    </div>
+  `;
+  $("receiptModal").classList.add("open");
+}
+
+window.openClientReceipt = openReceipt;
+
+function renderDashboard(data, docId) {
+  const code = docId || data.code || "";
+  const name = data.nomComplet || data.name || code;
+  const equipment = data.equipment || data.equipement || "Équipement";
+  const totalWeeks = Number(data.totalWeeks ?? data.nombreEcheances ?? 32);
+  const paidWeeks = Number(data.paidWeeks ?? data.echeancesPayees ?? 0);
+  const weeklyAmount = Number(data.weeklyAmount ?? data.montantHebdomadaire ?? 0);
+  const totalAmount = Number(data.totalAmount ?? data.montantTotal ?? totalWeeks * weeklyAmount);
+
+  const payments = Array.isArray(data.payments) ? data.payments : [];
+  const paidAmount = payments.length
+    ? Math.min(totalAmount, payments.reduce((s, p) => s + (Number(p.amount) || 0), 0))
+    : Math.min(totalAmount, paidWeeks * weeklyAmount);
+  const remainAmount = Math.max(0, totalAmount - paidAmount);
+  const pct = totalAmount > 0 ? Math.min(100, Math.round((paidAmount / totalAmount) * 100)) : 0;
+
+  currentClient = { code, name, equipment };
+  currentReceipts = payments;
+
+  $("clientGreeting").textContent = `Bonjour ${name}`;
+  $("clientMeta").textContent = `${code} • ${equipment} • ${data.durationLabel || (totalWeeks + " semaines")}`;
+  $("statTotal").textContent = formatFCFA(totalAmount);
+  $("statPaid").textContent = formatFCFA(paidAmount);
+  $("statRemain").textContent = formatFCFA(remainAmount);
+  $("statNextDate").textContent = remainAmount <= 0 ? "Soldé" : formatDateFR(data.nextDate);
+  $("progressLabel").textContent = `Progression : ${paidWeeks} / ${totalWeeks} échéances`;
+  $("progressPercent").textContent = `${pct}%`;
+  $("progressFill").style.width = `${pct}%`;
+
+  const receiptsBody = $("receiptsBody");
+  if (!payments.length) {
+    receiptsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun reçu enregistré pour l'instant.</td></tr>`;
+  } else {
+    receiptsBody.innerHTML = payments.map((r, idx) => `
+      <tr>
+        <td><strong>${escapeHTML(r.ref || "-")}</strong></td>
+        <td>${escapeHTML(r.date || "-")}</td>
+        <td>${escapeHTML(r.mode || "-")}</td>
+        <td class="tabular"><strong>${formatFCFA(r.amount)}</strong></td>
+        <td><button type="button" class="receipt-btn" onclick="window.openClientReceipt(${idx})">Voir reçu</button></td>
+      </tr>
+    `).join("");
+  }
+
+  const schedule = Array.isArray(data.paiements) ? data.paiements : [];
+  const scheduleBody = $("scheduleBody");
+  if (!schedule.length) {
+    scheduleBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted)">Échéancier non généré.</td></tr>`;
+  } else {
+    scheduleBody.innerHTML = schedule.map(item => {
+      const isPaid = item.statut === "payé" || item.statut === "paye";
+      return `
+        <tr>
+          <td>#${escapeHTML(item.semaine)}</td>
+          <td>${escapeHTML(formatDateFR(item.date))}</td>
+          <td class="tabular">${formatFCFA(item.montant)}</td>
+          <td><span class="${isPaid ? "badge-paid" : "badge-pending"}">${isPaid ? "Payé" : "En attente"}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("clientDashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+}
+
+$("clientLoginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  hideError();
+
+  const code = $("clientCodeInput").value.trim().toUpperCase();
+  const pin = $("clientPinInput").value.trim();
+
+  if (!code || !pin) {
+    showError("Veuillez saisir votre matricule et votre code secret.");
+    return;
+  }
+
+  const btn = $("clientLoginBtn");
+  btn.disabled = true;
+  btn.textContent = "Connexion...";
+
+  try {
+    const snap = await getDoc(doc(db, COLLECTION_NAME, code));
+    if (!snap.exists()) {
+      showError("Matricule introuvable.");
+      return;
+    }
+
+    const data = snap.data();
+    const expectedPin = String(data.codeSecret || data.pin || "").trim();
+    if (!expectedPin || pin !== expectedPin) {
+      showError("Code secret incorrect.");
+      return;
+    }
+
+    await recordClientLogin(code);
+    renderDashboard(data, snap.id);
+  } catch (err) {
+    console.error(err);
+    showError("Erreur de connexion : " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Accéder à mon espace";
+  }
 });
 
-async function afficherClient(c){
-currentMatricule=c.matricule||"";
-el("welcome").textContent="Bienvenue, "+(c.nom||"Client REDMAS");
-el("matricule").textContent=c.matricule||"";
-el("equipment").textContent=c.equipement||"Non renseigné";
-el("total").textContent=money(c.total);
-el("frequency").textContent=c.frequence||"Non renseignée";
-const payments=c.payments||{};
-const paid=Object.values(payments).reduce((s,p)=>s+Number(p.montant||0),0);
-el("paid").textContent=money(paid);
-el("balance").textContent=money(Math.max(0,Number(c.total||0)-paid));
-el("paymentHistory").innerHTML="";
-Object.values(payments).forEach(p=>{
-el("paymentHistory").innerHTML+=`<div class="stat">${safe(p.date)} — <strong>${money(p.montant)} FCFA</strong></div>`;
+$("logoutBtn").addEventListener("click", () => {
+  currentClient = null;
+  currentReceipts = [];
+  $("clientPinInput").value = "";
+  $("clientDashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
 });
-show("client");
-}
-
-async function creerClient(){
-const nom=el("newName").value.trim();
-const phone=el("newPhone").value.trim();
-const matricule=el("newMatricule").value.trim().toUpperCase();
-const password=el("newPassword").value;
-const equipement=el("newEquipment").value.trim();
-const total=Number(el("newTotal").value);
-const montant=Number(el("newAmount").value);
-const frequence=el("newFrequency").value;
-if(!nom||!matricule||!equipement||password.length<6||!total||!montant){
-return erreur("adminMessage","Vérifiez les informations. Le mot de passe doit avoir au moins 6 caractères.");
-}
-try{
-const existing=await db.ref("matricules/"+matricule).get();
-if(existing.exists())return erreur("adminMessage","Ce matricule existe déjà.");
-const secondary=firebase.initializeApp(firebaseConfig,"creationClient");
-const cred=await secondary.auth().createUserWithEmailAndPassword(matricule.toLowerCase()+"@clients.redmas.local",password);
-const uid=cred.user.uid;
-await db.ref("clients/"+uid).set({
-nom,telephone:phone,matricule,equipement,total,montantPaiement:montant,frequence,
-payments:{},createdAt:new Date().toISOString()
-});
-await db.ref("matricules/"+matricule).set(uid);
-await secondary.auth().signOut();
-await secondary.delete();
-erreur("adminMessage","Compte client créé avec succès. Matricule : "+matricule);
-chargerClients();
-}catch(e){
-erreur("adminMessage","Erreur : "+e.message);
-}
-}
-
-async function chargerClients(){
-try{
-const snap=await db.ref("clients").get();
-el("clientList").innerHTML="";
-if(!snap.exists()){el("clientList").textContent="Aucun client enregistré.";return;}
-snap.forEach(child=>{
-const c=child.val();
-const payments=Object.values(c.payments||{});
-const paid=payments.reduce((s,p)=>s+Number(p.montant||0),0);
-const reste=Math.max(0,Number(c.total||0)-paid);
-el("clientList").innerHTML+=`<div class="stat"><strong>${safe(c.nom)}</strong><br>Matricule : ${safe(c.matricule)}<br>Équipement : ${safe(c.equipement)}<br>Payé : ${money(paid)} FCFA<br>Reste : ${money(reste)} FCFA</div>`;
-});
-}catch(e){erreur("adminMessage","Erreur de chargement : "+e.message);}
-}
-
-async function enregistrerPaiement(){
-const matricule=el("payMatricule").value.trim().toUpperCase();
-const montant=Number(el("payAmount").value);
-const date=el("payDate").value;
-if(!matricule||montant<=0||!date)return erreur("payMessage","Remplissez tous les champs.");
-try{
-const s=await db.ref("matricules/"+matricule).get();
-if(!s.exists())return erreur("payMessage","Matricule introuvable.");
-const uid=s.val();
-const ref=db.ref("clients/"+uid);
-const snap=await ref.get();
-const c=snap.val();
-const payments=c.payments||{};
-const paid=Object.values(payments).reduce((sum,p)=>sum+Number(p.montant||0),0);
-if(paid+montant>Number(c.total||0))return erreur("payMessage","Ce paiement dépasse le reste du contrat.");
-await ref.child("payments").push({montant,date,createdAt:new Date().toISOString()});
-erreur("payMessage","Paiement enregistré avec succès.");
-chargerClients();
-}catch(e){erreur("payMessage","Erreur : "+e.message);}
-}
-
-async function deconnexion(){
-await auth.signOut();
-}
 </script>
 </body>
-  </html>
-  
+</html>
