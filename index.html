@@ -500,7 +500,7 @@ function startActiveQuestionListener(user)}
     participantAnswers=snap.exists()?snap.val():{};
     syncParticipantView();
   },err=>showMessage(friendlyError(err),true));
-}
+
 
 function renderQuestionForParticipant(q){
 cancelAnimationFrame(rafHandle);
