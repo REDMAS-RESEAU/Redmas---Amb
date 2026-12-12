@@ -432,57 +432,74 @@ await loadPublicLeaderboard();
 });
 }
 
-function startActiveQuestionListener(user){
-if(activeQuestionListenerStarted)return;
-activeQuestionListenerStarted=true;
 
-onValue(ref(db),async snap=>{
-if(!auth.currentUser || isAdmin() || auth.currentUser.uid!==user.uid)return;
-const rootVal=snap.val()||{};
-if(rootVal.parametres?.resultatsPublies===true){
-cancelAnimationFrame(rafHandle);
-await loadPublicLeaderboard();
-return;
-}
+function startActiveQuestionListener(user)}
+  if(activeQuestionListenerStarted)return;
+  activeQuestionListenerStarted=true;
 
-const qMap=rootVal.questionsPublic||{};
-questions=Object.entries(qMap)
-.map(([id,v])=>({id,...v}))
-.sort((a,b)=>(a.order||0)-(b.order||0));
+  let latestParams={};
+  let latestQMap={};
 
-participantAnswers=(rootVal.reponses&&rootVal.reponses[user.uid])||{};
-const currentScore=Object.values(participantAnswers)
-.reduce((acc,r)=>acc+(Number(r.points)||0),0);
-$("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
+  async function syncParticipantView()}
+    if(!auth.currentUser || isAdmin() || auth.currentUser.uid!==user.uid)return;
 
-const activeId=rootVal.parametres?.questionActive||null;
-$("participantLeaderboard").classList.add("hidden");
+    if(latestParams?.resultatsPublies===true){
+      cancelAnimationFrame(rafHandle);
+      await loadPublicLeaderboard();
+      return;
+    }
 
-if(!questions.length || !activeId){
-cancelAnimationFrame(rafHandle);
-$("quizArea").classList.add("hidden");
-$("participantStatus").classList.remove("hidden");
-$("participantStatus").textContent=
-"En attente de l'affichage d'une question par le professeur…";
-return;
-}
+    questions=Object.entries(latestQMap||{})
+      .map(([id,v])=>({id,...v}))
+      .sort((a,b)=>(a.order||0)-(b.order||0));
 
-const found=questions.find(q=>q.id===activeId);
-if(!found){
-cancelAnimationFrame(rafHandle);
-$("quizArea").classList.add("hidden");
-$("participantStatus").classList.remove("hidden");
-$("participantStatus").textContent="Question introuvable.";
-return;
-}
+    const currentScore=Object.values(participantAnswers||{})
+      .reduce((acc,r)=>acc+(Number(r.points)||0),0);
+    $("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
 
-if(currentQuestion?.id===found.id && $("quizArea").classList.contains("hidden")===false){
-return;
-}
+    const activeId=latestParams?.questionActive||null;
+    $("participantLeaderboard").classList.add("hidden");
 
-currentQuestion=found;
-renderQuestionForParticipant(found);
-});
+    if(!questions.length || !activeId){
+      cancelAnimationFrame(rafHandle);
+      $("quizArea").classList.add("hidden");
+      $("participantStatus").classList.remove("hidden");
+      $("participantStatus").textContent=
+        "En attente de l'affichage d'une question par le professeur…";
+      return;
+    }
+
+    const found=questions.find(q=>q.id===activeId);
+    if(!found){
+      cancelAnimationFrame(rafHandle);
+      $("quizArea").classList.add("hidden");
+      $("participantStatus").classList.remove("hidden");
+      $("participantStatus").textContent="Question introuvable.";
+      return;
+    }
+
+    if(currentQuestion?.id===found.id && $("quizArea").classList.contains("hidden")===false){
+      return;
+    }
+
+    currentQuestion=found;
+    renderQuestionForParticipant(found);
+  }
+
+  onValue(ref(db,"parametres"),snap=>{
+    latestParams=snap.exists()?snap.val():{};
+    syncParticipantView();
+  },err=>showMessage(friendlyError(err),true));
+
+  onValue(ref(db,"questionsPublic"),snap=>{
+    latestQMap=snap.exists()?snap.val():{};
+    syncParticipantView();
+  },err=>showMessage(friendlyError(err),true));
+
+  onValue(ref(db,`reponses/${user.uid}`),snap=>{
+    participantAnswers=snap.exists()?snap.val():{};
+    syncParticipantView();
+  },err=>showMessage(friendlyError(err),true));
 }
 
 function renderQuestionForParticipant(q){
