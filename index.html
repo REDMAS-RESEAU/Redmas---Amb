@@ -528,24 +528,31 @@ $("qText").textContent=q.text;
 const container=$("optionsContainer");
 container.innerHTML="";
 
-const opts=Array.isArray(q.options)?q.options:[];
-opts.forEach((optText,i)=>{
-const btn=document.createElement("button");
-btn.type="button";
-btn.className="opt-btn";
-btn.textContent=`${LABELS[i]}. ${optText}`;
-if(already){
-btn.disabled=true;
-if(already.selectedIndex===i)btn.classList.add("selected");
-}else{
-btn.onclick=()=>{
-selectedOption=i;
-container.querySelectorAll(".opt-btn").forEach((b,k)=>{
-b.classList.toggle("selected",k===i);
-});
-};
-}
-container.appendChild(btn);
+const rawOpts = q.options;
+const opts = Array.isArray(rawOpts)
+  ? rawOpts
+  : rawOpts && typeof rawOpts === "object"
+    ? Object.values(rawOpts)
+    : [];
+
+opts.forEach((optText, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "opt-btn";
+  btn.textContent = `${LABELS[i]}. ${optText}`;
+  if (already) {
+    btn.disabled = true;
+    if (already.selectedIndex === i) btn.classList.add("selected");
+  } else {
+    btn.onclick = () => {
+      selectedOption = i;
+      container.querySelectorAll(".opt-btn").forEach((b, k) => {
+        b.classList.toggle("selected", k === i);
+      });
+    };
+  }
+  }
+  container.appendChild(btn);
 });
 
 if(already){
