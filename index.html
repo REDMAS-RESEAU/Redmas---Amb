@@ -419,7 +419,18 @@ startPublicationListener();
 startActiveQuestionListener(user);
 }catch(e){showMessage(friendlyError(e),true);}
 });
+function startPublicationListener(){
+if(publicationListenerStarted)return;
+publicationListenerStarted=true;
 
+onValue(ref(db,"parametres/resultatsPublies"),async snap=>{
+if(snap.val()===true && auth.currentUser && !isAdmin()){
+cancelAnimationFrame(rafHandle);
+await loadPublicLeaderboard();
+}
+});
+}
+  
 function startActiveQuestionListener(user){
   if(activeQuestionListenerStarted)return;
   activeQuestionListenerStarted=true;
