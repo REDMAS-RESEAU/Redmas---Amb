@@ -309,6 +309,12 @@ let participantAnswers={};
 let publicationListenerStarted=false;
 let activeQuestionListenerStarted=false;
 
+function normalizeOptions(rawOpts){
+if(Array.isArray(rawOpts))return rawOpts;
+if(rawOpts && typeof rawOpts==="object")return Object.values(rawOpts);
+return [];
+}
+
 function isAdmin(){
 return !!auth.currentUser && auth.currentUser.uid===ADMIN_UID;
 }
@@ -419,6 +425,7 @@ startPublicationListener();
 startActiveQuestionListener(user);
 }catch(e){showMessage(friendlyError(e),true);}
 });
+
 function startPublicationListener(){
 if(publicationListenerStarted)return;
 publicationListenerStarted=true;
@@ -428,88 +435,85 @@ if(snap.val()===true && auth.currentUser && !isAdmin()){
 cancelAnimationFrame(rafHandle);
 await loadPublicLeaderboard();
 }
+},err=>{
+if(err?.code!=="PERMISSION_DENIED")showMessage(friendlyError(err),true);
 });
 }
-  
+
 function startActiveQuestionListener(user){
-  if(activeQuestionListenerStarted)return;
-  activeQuestionListenerStarted=true;
+if(activeQuestionListenerStarted)return;
+activeQuestionListenerStarted=true;
 
-  let latestParams={};
-  let latestQMap={};
+let latestPublished=false;
+let latestActiveId=null;
+let latestQMap={};
 
-  async function syncParticipantView(){
-    if(!auth.currentUser || isAdmin() || auth.currentUser.uid!==user.uid)return;
+async function syncParticipantView(){
+if(!auth.currentUser || isAdmin() || auth.currentUser.uid!==user.uid)return;
 
-    if(latestParams?.resultatsPublies===true){
-      cancelAnimationFrame(rafHandle);
-      await loadPublicLeaderboard();
-      return;
-    }
-
-    questions=Object.entries(latestQMap||{})
-      .map(([id,v])=>({id,...v}))
-      .sort((a,b)=>(a.order||0)-(b.order||0));
-
-    const currentScore=Object.values(participantAnswers||{})
-      .reduce((acc,r)=>acc+(Number(r.points)||0),0);
-    $("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
-
-    const activeId=latestParams?.questionActive||null;
-    $("participantLeaderboard").classList.add("hidden");
-
-    if(!questions.length || !activeId){
-      cancelAnimationFrame(rafHandle);
-      $("quizArea").classList.add("hidden");
-      $("participantStatus").classList.remove("hidden");
-      $("participantStatus").textContent=
-        "En attente de l'affichage d'une question par le professeur…";
-      return;
-    }
-
-    const found=questions.find(q=>q.id===activeId);
-    if(!found){
-      cancelAnimationFrame(rafHandle);
-      $("quizArea").classList.add("hidden");
-      $("participantStatus").classList.remove("hidden");
-      $("participantStatus").textContent="Question introuvable.";
-      return;
-    }
-
-    if(currentQuestion?.id===found.id && $("quizArea").classList.contains("hidden")===false){
-      return;
-    }
-
-    currentQuestion=found;
-    renderQuestionForParticipant(found);
-  }
-
-  onValue(ref(db,"parametres"),snap=>{
-    latestParams=snap.exists()?snap.val():{};
-    syncParticipantView();
-  },err=>showMessage(friendlyError(err),true));
-
-  onValue(ref(db,"questionsPublic"),snap=>{
-    latestQMap=snap.exists()?snap.val():{};
-    syncParticipantView();
-  },err=>showMessage(friendlyError(err),true));
-
-  onValue(ref(db,`reponses/${user.uid}`),snap=>{
-    participantAnswers=snap.exists()?snap.val():{};
-    syncParticipantView();
-  },err=>showMessage(friendlyError(err),true));
+if(latestPublished===true){
+cancelAnimationFrame(rafHandle);
+await loadPublicLeaderboard();
+return;
 }
 
-  onValue(ref(db,"questionsPublic"),snap=>{
-    latestQMap=snap.exists()?snap.val():{};
-    syncParticipantView();
-  },err=>showMessage(friendlyError(err),true));
+questions=Object.entries(latestQMap||{})
+.map(([id,v])=>({id,...v}))
+.sort((a,b)=>(a.order||0)-(b.order||0));
 
-  onValue(ref(db,`reponses/${user.uid}`),snap=>{
-    participantAnswers=snap.exists()?snap.val():{};
-    syncParticipantView();
-  },err=>showMessage(friendlyError(err),true));
+const currentScore=Object.values(participantAnswers||{})
+.reduce((acc,r)=>acc+(Number(r.points)||0),0);
+$("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
 
+const activeId=latestActiveId||null;
+$("participantLeaderboard").classList.add("hidden");
+
+if(!questions.length || !activeId){
+cancelAnimationFrame(rafHandle);
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent=
+"En attente de l'affichage d'une question par le professeur…";
+return;
+}
+
+const found=questions.find(q=>q.id===activeId);
+if(!found){
+cancelAnimationFrame(rafHandle);
+$("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent="Question introuvable.";
+return;
+}
+
+if(currentQuestion?.id===found.id && $("quizArea").classList.contains("hidden")===false){
+return;
+}
+
+currentQuestion=found;
+renderQuestionForParticipant(found);
+}
+
+onValue(ref(db,"parametres/resultatsPublies"),snap=>{
+latestPublished=snap.exists()?snap.val()===true:false;
+syncParticipantView();
+},err=>showMessage(friendlyError(err),true));
+
+onValue(ref(db,"parametres/questionActive"),snap=>{
+latestActiveId=snap.exists()?snap.val():null;
+syncParticipantView();
+},err=>showMessage(friendlyError(err),true));
+
+onValue(ref(db,"questionsPublic"),snap=>{
+latestQMap=snap.exists()?snap.val():{};
+syncParticipantView();
+},err=>showMessage(friendlyError(err),true));
+
+onValue(ref(db,`reponses/${user.uid}`),snap=>{
+participantAnswers=snap.exists()?snap.val():{};
+syncParticipantView();
+},err=>showMessage(friendlyError(err),true));
+}
 
 function renderQuestionForParticipant(q){
 cancelAnimationFrame(rafHandle);
@@ -528,31 +532,24 @@ $("qText").textContent=q.text;
 const container=$("optionsContainer");
 container.innerHTML="";
 
-const rawOpts = q.options;
-const opts = Array.isArray(rawOpts)
-  ? rawOpts
-  : rawOpts && typeof rawOpts === "object"
-    ? Object.values(rawOpts)
-    : [];
-
-opts.forEach((optText, i) => {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "opt-btn";
-  btn.textContent = `${LABELS[i]}. ${optText}`;
-  if (already) {
-    btn.disabled = true;
-    if (already.selectedIndex === i) btn.classList.add("selected");
-  } else {
-    btn.onclick = () => {
-      selectedOption = i;
-      container.querySelectorAll(".opt-btn").forEach((b, k) => {
-        b.classList.toggle("selected", k === i);
-      });
-    };
-  }
-  }
-  container.appendChild(btn);
+const opts=normalizeOptions(q.options);
+opts.forEach((optText,i)=>{
+const btn=document.createElement("button");
+btn.type="button";
+btn.className="opt-btn";
+btn.textContent=`${LABELS[i]}. ${optText}`;
+if(already){
+btn.disabled=true;
+if(already.selectedIndex===i)btn.classList.add("selected");
+}else{
+btn.onclick=()=>{
+selectedOption=i;
+container.querySelectorAll(".opt-btn").forEach((b,k)=>{
+b.classList.toggle("selected",k===i);
+});
+};
+}
+container.appendChild(btn);
 });
 
 if(already){
@@ -782,7 +779,7 @@ const activeQObj=orderedQuestions.find(([qid])=>qid===activeId)?.[1];
 const preview=$("adminLivePreview");
 if(activeQObj){
 const cIdx=keys[activeId]?.correctIndex;
-const optsHtml=(activeQObj.options||[])
+const optsHtml=normalizeOptions(activeQObj.options)
 .map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(cIdx)===i?"<strong>(Bonne réponse)</strong>":""}</li>`)
 .join("");
 preview.innerHTML=`<strong>Question active :</strong> ${activeQObj.text}<ol style="margin:6px 0 0 18px;list-style:none;padding:0">${optsHtml}</ol>`;
