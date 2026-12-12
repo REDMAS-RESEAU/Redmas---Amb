@@ -264,6 +264,7 @@ AFFICHER / PUBLIER LE RÉSULTAT FINAL
 <div id="leaderboard">Aucun résultat publié.</div>
 </section>
 </main>
+
 <script type="module">
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -274,7 +275,7 @@ signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-getDatabase,ref,get,set,update,onValue,remove
+getDatabase,ref,get,set,update,onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -696,11 +697,12 @@ await loadAdminData();
 $("resetExam").onclick=async()=>{
 try{
 if(!isAdmin())throw new Error("Accès administrateur requis.");
-await remove(ref(db,"reponses"));
-await remove(ref(db,"resultats"));
 await update(ref(db),{
+reponses:null,
+resultats:null,
 "parametres/resultatsPublies":false,
-"parametres/questionActive":null
+"parametres/questionActive":null,
+"parametres/questionStartedAt":null
 });
 showMessage("Réponses et classement réinitialisés.");
 await loadAdminData();
