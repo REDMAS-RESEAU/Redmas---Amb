@@ -10,7 +10,7 @@
 :root{
 --orange:#f28c00;--navy:#102b50;
 --bg:#f4f6fa;--ink:#172235;
---muted:#64748b;--line:#dce3ec;--danger:#b91c1c
+--muted:#64748b;--line:#dce3ec;--danger:#b91c1c;--ok:#15803d
 }
 *{box-sizing:border-box}
 body{
@@ -40,7 +40,7 @@ button{border:0;border-radius:9px;padding:12px 16px;font:inherit;font-weight:750
 button.secondary{background:var(--navy);color:white}
 button.light{background:#e8eef6;color:var(--navy)}
 button.danger{background:var(--danger);color:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.75;cursor:not-allowed}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:210px}
 .hidden{display:none!important}.muted{color:var(--muted)}
 .notice{padding:12px;border-radius:10px;background:#fff6e8;border:1px solid #f6d6a7;color:#744300;margin:10px 0}
@@ -49,8 +49,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e8eef6;color:var(--navy);font-size:13px;font-weight:700}
 .question{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#fff}
 .options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
-.opt-btn{display:block;width:100%;text-align:left;margin:0;padding:14px;border:2px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:11px}
+.opt-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:0;padding:14px;border:2px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:11px}
 .opt-btn.selected{border-color:var(--navy);background:#e8eef6}
+.opt-btn.correct-reveal{border-color:var(--ok);background:#dcfce7;color:#14532d;font-weight:800}
+.opt-btn.wrong-reveal{border-color:var(--danger);background:#fee2e2;color:#7f1d1d}
+.check-badge{color:var(--ok);font-weight:900;font-size:18px;margin-left:8px}
 .timer{font-size:22px;font-weight:900;color:var(--orange)}
 .bar{height:10px;background:#e5eaf1;border-radius:10px;overflow:hidden;margin-top:8px}
 .bar>div{height:100%;background:var(--orange);width:100%;transition:width .2s linear}
@@ -168,6 +171,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 </div>
 <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
 <button id="setActiveQuestion" class="secondary">Lancer cette question pour tous</button>
+<button id="stopQuestion" class="light">Mettre en attente</button>
 <button id="deleteActiveQuestion" class="danger">Effacer la question active</button>
 <button id="resetExam" class="light">Réinitialiser l'examen</button>
 <button id="purgeParticipants" class="danger">Supprimer tous les anciens participants</button>
@@ -285,6 +289,7 @@ let currentStartedAt=0;
 let selectedOption=null;
 let rafHandle=null;
 let saving=false;
+let revealedForLaunchKey=null;
 let participantAnswers={};
 let serverOffsetMs=0;
 let listenersStarted=false;
@@ -384,6 +389,7 @@ latestPublishedState=false;
 participantSyncToken++;
 currentLaunchKey=null;
 currentQuestion=null;
+revealedForLaunchKey=null;
 participantAnswers={};
 }
 
@@ -524,6 +530,7 @@ if(!found||!latestStartedAt){
 cancelAnimationFrame(rafHandle);
 currentLaunchKey=null;
 currentQuestion=null;
+revealedForLaunchKey=null;
 $("quizArea").classList.add("hidden");
 $("participantStatus").classList.remove("hidden");
 $("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
@@ -535,7 +542,8 @@ if(currentLaunchKey!==launchKey){
 currentLaunchKey=launchKey;
 currentStartedAt=Number(latestStartedAt);
 currentQuestion=found;
-renderQuestion(found);
+revealedForLaunchKey=null;
+renderQuestion(found,launchKey);
 }
 }
 
@@ -550,7 +558,39 @@ onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render
 );
 }
 
-function renderQuestion(q){
+async function revealCorrectAnswer(q,launchKey,userPicked=null){
+if(!q||revealedForLaunchKey===launchKey)return;
+revealedForLaunchKey=launchKey;
+const buttons=Array.from($("optionsContainer").querySelectorAll(".opt-btn"));
+buttons.forEach(b=>b.disabled=true);
+
+try{
+const keySnap=await get(ref(db,`answerKeys/${q.id}/correctIndex`));
+const correctIdx=keySnap.exists()?Number(keySnap.val()):-1;
+buttons.forEach((btn,i)=>{
+btn.classList.remove("correct-reveal","wrong-reveal");
+const oldBadge=btn.querySelector(".check-badge");
+if(oldBadge)oldBadge.remove();
+if(i===correctIdx){
+btn.classList.add("correct-reveal");
+const badge=document.createElement("span");
+badge.className="check-badge";
+badge.textContent="✓";
+btn.appendChild(badge);
+}else if(userPicked!==null && Number(userPicked)===i){
+btn.classList.add("wrong-reveal");
+}
+});
+const label=Number.isInteger(correctIdx)&&LABELS[correctIdx]?`Choix ${LABELS[correctIdx]}`:"disponible";
+$("feedbackBox").textContent=`Temps écoulé — Bonne réponse officielle : ${label} (✓).`;
+$("feedbackBox").classList.remove("hidden");
+}catch(e){
+$("feedbackBox").textContent="Temps écoulé. Vérifiez la règle de lecture sur answerKeys pour afficher le crochet vert.";
+$("feedbackBox").classList.remove("hidden");
+}
+}
+
+function renderQuestion(q,launchKey){
 cancelAnimationFrame(rafHandle);
 selectedOption=null;saving=false;
 
@@ -576,18 +616,19 @@ return;
 
 opts.forEach((optText,i)=>{
 const btn=document.createElement("button");
-btn.type="button";btn.className="opt-btn";btn.textContent=`${LABELS[i]}. ${optText}`;
+btn.type="button";btn.className="opt-btn";
+btn.innerHTML=`<span>${LABELS[i]}. ${optText}</span>`;
 if(already){btn.disabled=true;if(Number(already.selectedIndex)===i)btn.classList.add("selected");}
 else{btn.onclick=()=>{selectedOption=i;container.querySelectorAll(".opt-btn").forEach((b,k)=>b.classList.toggle("selected",k===i));};}
 container.appendChild(btn);
 });
 
-if(already){
+const remainingAtStart=DURATION_MS-Math.max(0,nowSynced()-currentStartedAt);
+if(already || remainingAtStart<=0){
 $("submitAnswer").disabled=true;
-$("submitAnswer").textContent="Réponse enregistrée";
-$("timer").textContent="Terminé";$("timerBar").style.width="0%";
-$("feedbackBox").textContent="Réponse enregistrée. Le score sera calculé et publié par l'administration.";
-$("feedbackBox").classList.remove("hidden");
+$("submitAnswer").textContent=already?"Réponse enregistrée":"Temps écoulé";
+$("timer").textContent="0.0 s";$("timerBar").style.width="0%";
+revealCorrectAnswer(q,launchKey,already?.selectedIndex ?? null);
 return;
 }
 
@@ -599,7 +640,14 @@ const elapsed=Math.max(0,nowSynced()-currentStartedAt);
 const remainingMs=Math.max(0,DURATION_MS-elapsed);
 $("timer").textContent=(remainingMs/1000).toFixed(1)+" s";
 $("timerBar").style.width=(remainingMs/DURATION_MS*100)+"%";
-if(remainingMs<=0){submitChoice(true,q);return;}
+if(remainingMs<=0){
+$("timer").textContent="0.0 s";
+$("timerBar").style.width="0%";
+$("submitAnswer").disabled=true;
+const picked=participantAnswers?.[q.id]?.selectedIndex ?? selectedOption;
+revealCorrectAnswer(q,launchKey,picked);
+return;
+}
 rafHandle=requestAnimationFrame(tick);
 };
 rafHandle=requestAnimationFrame(tick);
@@ -610,7 +658,8 @@ const q=qObj||currentQuestion;
 if(saving||!q)return;
 const user=auth.currentUser;
 if(!user||isAdmin())return;
-if(!timedOut && selectedOption===null){showMessage("Sélectionnez d'abord une réponse.",true);return;}
+if(timedOut)return;
+if(selectedOption===null){showMessage("Sélectionnez d'abord une réponse.",true);return;}
 
 saving=true;cancelAnimationFrame(rafHandle);
 $("submitAnswer").disabled=true;
@@ -619,9 +668,9 @@ $("optionsContainer").querySelectorAll(".opt-btn").forEach(b=>b.disabled=true);
 try{
 const elapsedMs=Math.max(0,Math.min(DURATION_MS,Math.round(nowSynced()-currentStartedAt)));
 const record={
-selectedIndex:timedOut?null:selectedOption,
+selectedIndex:selectedOption,
 elapsedMs,
-timedOut:!!timedOut,
+timedOut:false,
 submittedAt:nowSynced()
 };
 await set(ref(db,`reponses/${user.uid}/${q.id}`),record);
@@ -630,7 +679,7 @@ participantAnswers[q.id]=record;
 const answeredCount=Object.keys(participantAnswers).length;
 $("participantScoreLive").textContent=`Réponses enregistrées : ${answeredCount}`;
 $("submitAnswer").textContent="Réponse enregistrée";
-$("feedbackBox").textContent="Choix enregistré. Attendez la prochaine question ou la publication finale.";
+$("feedbackBox").textContent="Choix enregistré. Le crochet vert (✓) apparaîtra à la fin du chronomètre.";
 $("feedbackBox").classList.remove("hidden");
 }catch(e){
 saving=false;$("submitAnswer").disabled=false;
@@ -761,6 +810,18 @@ showMessage("Question lancée de manière synchronisée pour tous les participan
 await loadAdminData();
 };
 
+$("stopQuestion").onclick=async()=>{
+if(!isAdmin())return;
+stopAdminLiveMonitor();
+await update(ref(db),{
+"parametres/questionActive":null,
+"parametres/questionStartedAt":null,
+"parametres/questionLaunchId":null
+});
+showMessage("Diffusion mise en attente pour les participants.");
+await loadAdminData();
+};
+
 $("resetExam").onclick=async()=>{
 if(!isAdmin()||!confirm("Réinitialiser toutes les réponses et le classement ?"))return;
 stopAdminLiveMonitor();
@@ -825,7 +886,7 @@ sel.appendChild(opt);
 
 const activeQ=ordered.find(([qid])=>qid===activeId)?.[1];
 $("adminLivePreview").innerHTML=activeQ
-?`<strong>Question active :</strong> ${activeQ.text}<ul style="margin:6px 0 0 18px;padding:0">${normalizeOptions(activeQ.options).map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(keys[activeId]?.correctIndex)===i?"<strong>(Bonne réponse)</strong>":""}</li>`).join("")}</ul>`
+?`<strong>Question active :</strong> ${activeQ.text}<ul style="margin:6px 0 0 18px;padding:0">${normalizeOptions(activeQ.options).map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(keys[activeId]?.correctIndex)===i?"<strong>(Bonne réponse ✓)</strong>":""}</li>`).join("")}</ul>`
 :"Aucune question active.";
 
 startAdminLiveMonitor(activeId,startedAtVal);
@@ -839,7 +900,7 @@ const qTable=document.createElement("table");
 qTable.innerHTML="<tr><th>#</th><th>Question</th><th>Bonne réponse</th><th>Actions</th></tr>";
 ordered.forEach(([qid,q],idx)=>{
 const corrIdx=Number(keys[qid]?.correctIndex);
-const corrLabel=Number.isInteger(corrIdx)&&LABELS[corrIdx]?`Choix ${LABELS[corrIdx]}`:"Non définie";
+const corrLabel=Number.isInteger(corrIdx)&&LABELS[corrIdx]?`Choix ${LABELS[corrIdx]} ✓`:"Non définie";
 const tr=document.createElement("tr");
 tr.innerHTML=`<td>${idx+1}</td><td><strong>${q.text||""}</strong><div class="muted small">${normalizeOptions(q.options).map((o,i)=>`${LABELS[i]}: ${o}`).join(" • ")}</div></td><td><span class="pill">${corrLabel}</span></td><td></td>`;
 const editBtn=document.createElement("button");
