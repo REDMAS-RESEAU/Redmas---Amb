@@ -159,11 +159,19 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 </div>
 <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
 <button id="setActiveQuestion" class="secondary">Lancer cette question pour tous</button>
+<button id="deleteActiveQuestion" class="danger">Effacer la question active</button>
 <button id="resetExam" class="light">Réinitialiser l'examen</button>
 <button id="purgeParticipants" class="danger">Supprimer tous les anciens participants</button>
 </div>
 </div>
 <div id="adminLivePreview" class="question"></div>
+<div id="adminLiveMonitor" class="question hidden">
+  <div class="row">
+    <div><strong>Chronomètre en cours :</strong> <span class="timer" id="adminTimer">30.0 s</span></div>
+    <div style="text-align:right"><span class="pill" id="adminAnsweredCount">0 / 0 ont répondu</span></div>
+  </div>
+  <div class="bar"><div id="adminTimerBar"></div></div>
+</div>
 
 <h3>Ajouter une question à 4 choix</h3>
 <label>Énoncé de la question</label>
@@ -184,6 +192,34 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <option value="3">Choix D</option>
 </select>
 <button id="addQuestion">Enregistrer la question</button>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+
+<h3>Corriger ou effacer les questions existantes</h3>
+<div id="questionsManager" class="muted">Chargement des questions…</div>
+
+<div id="editQuestionBox" class="question hidden">
+  <h4>Modifier la question <span id="editQuestionId" class="pill"></span></h4>
+  <label>Énoncé de la question</label>
+  <textarea id="editQuestionText"></textarea>
+  <div class="row">
+    <div><label>Choix A</label><input id="editOpt0"></div>
+    <div><label>Choix B</label><input id="editOpt1"></div>
+  </div>
+  <div class="row">
+    <div><label>Choix C</label><input id="editOpt2"></div>
+    <div><label>Choix D</label><input id="editOpt3"></div>
+  </div>
+  <label>Bonne réponse corrigée</label>
+  <select id="editCorrectIndex">
+    <option value="0">Choix A</option>
+    <option value="1">Choix B</option>
+    <option value="2">Choix C</option>
+    <option value="3">Choix D</option>
+  </select>
+  <button id="saveQuestionEdit" class="secondary">Enregistrer la correction</button>
+  <button id="cancelQuestionEdit" class="light" type="button">Annuler</button>
+</div>
 
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 
@@ -243,6 +279,12 @@ let saving=false;
 let participantAnswers={};
 let serverOffsetMs=0;
 let listenersStarted=false;
+
+let adminRafHandle=null;
+let adminLiveUnsub=null;
+let editingQuestionId=null;
+let cachedQuestions={};
+let cachedKeys={};
 
 onValue(ref(db,".info/serverTimeOffset"),snap=>{
 serverOffsetMs=Number(snap.val())||0;
@@ -315,6 +357,52 @@ return sum+computePoints(isCorrect,Number(r.elapsedMs)||0,!!r.timedOut);
 },0);
 }
 
+function stopAdminLiveMonitor(){
+if(adminRafHandle){cancelAnimationFrame(adminRafHandle);adminRafHandle=null;}
+if(typeof adminLiveUnsub==="function"){adminLiveUnsub();adminLiveUnsub=null;}
+}
+
+function startAdminLiveMonitor(activeId,startedAt){
+stopAdminLiveMonitor();
+const box=$("adminLiveMonitor");
+if(!activeId||!startedAt){
+box.classList.add("hidden");
+return;
+}
+box.classList.remove("hidden");
+
+let totalParticipants=0;
+let answeredForQuestion=0;
+
+const updateCountText=()=>{
+$("adminAnsweredCount").textContent=`${answeredForQuestion} / ${totalParticipants} ont répondu`;
+};
+
+const unsubP=onValue(ref(db,"participants"),snap=>{
+totalParticipants=snap.exists()?Object.keys(snap.val()).length:0;
+updateCountText();
+});
+
+const unsubR=onValue(ref(db,"reponses"),snap=>{
+const all=snap.exists()?snap.val():{};
+answeredForQuestion=Object.values(all).filter(u=>u && u[activeId]!==undefined).length;
+updateCountText();
+});
+
+adminLiveUnsub=()=>{unsubP();unsubR();};
+
+const tickAdmin=()=>{
+const elapsed=Math.max(0,nowSynced()-Number(startedAt));
+const remainingMs=Math.max(0,DURATION_MS-elapsed);
+$("adminTimer").textContent=(remainingMs/1000).toFixed(1)+" s";
+$("adminTimerBar").style.width=(remainingMs/DURATION_MS*100)+"%";
+if(remainingMs>0){
+adminRafHandle=requestAnimationFrame(tickAdmin);
+}
+};
+adminRafHandle=requestAnimationFrame(tickAdmin);
+}
+
 $("showParticipant").onclick=()=>show("participantAuth");
 $("showAdmin").onclick=()=>show("adminAuth");
 document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));
@@ -344,10 +432,11 @@ showMessage("Bienvenue dans l'administration REDMAS.");
 };
 
 $("pLogout").onclick=()=>signOut(auth);
-$("aLogout").onclick=()=>signOut(auth);
+$("aLogout").onclick=()=>{stopAdminLiveMonitor();signOut(auth);};
 
 onAuthStateChanged(auth,async user=>{
 cancelAnimationFrame(rafHandle);
+stopAdminLiveMonitor();
 if(!user){show("home");return;}
 if(user.uid===ADMIN_UID){
 show("adminPanel");
@@ -526,6 +615,72 @@ showMessage(`Question ${count+1} enregistrée.`);
 await loadAdminData();
 };
 
+function openQuestionEditor(qid){
+const q=cachedQuestions[qid];
+if(!q)return;
+editingQuestionId=qid;
+const opts=normalizeOptions(q.options);
+$("editQuestionId").textContent=qid;
+$("editQuestionText").value=q.text||"";
+[0,1,2,3].forEach(i=>{ $("editOpt"+i).value=opts[i]||""; });
+const correctIdx=Number(cachedKeys[qid]?.correctIndex);
+$("editCorrectIndex").value=Number.isInteger(correctIdx)&&correctIdx>=0&&correctIdx<=3?String(correctIdx):"0";
+$("editQuestionBox").classList.remove("hidden");
+$("editQuestionBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+$("cancelQuestionEdit").onclick=()=>{
+editingQuestionId=null;
+$("editQuestionBox").classList.add("hidden");
+};
+
+$("saveQuestionEdit").onclick=async()=>{
+if(!isAdmin()||!editingQuestionId)return;
+const qid=editingQuestionId;
+const text=$("editQuestionText").value.trim();
+const opts=[0,1,2,3].map(i=>$("editOpt"+i).value.trim());
+const correctIdx=Number($("editCorrectIndex").value);
+if(!text||opts.some(o=>!o)){showMessage("Remplissez l'énoncé et les 4 choix avant d'enregistrer.",true);return;}
+const currentOrder=cachedQuestions[qid]?.order||1;
+await update(ref(db),{
+[`questionsPublic/${qid}`]:{text,options:opts,order:currentOrder},
+[`answerKeys/${qid}`]:{correctIndex:correctIdx}
+});
+editingQuestionId=null;
+$("editQuestionBox").classList.add("hidden");
+showMessage(`Question ${qid} et sa correction enregistrées.`);
+await loadAdminData();
+};
+
+async function deleteQuestion(qid){
+if(!isAdmin()||!qid)return;
+if(!confirm(`Effacer définitivement la question "${qid}" et sa réponse ?`))return;
+const activeSnap=await get(ref(db,"parametres/questionActive"));
+const updates={
+[`questionsPublic/${qid}`]:null,
+[`answerKeys/${qid}`]:null
+};
+if(activeSnap.val()===qid){
+updates["parametres/questionActive"]=null;
+updates["parametres/questionStartedAt"]=null;
+updates["parametres/questionLaunchId"]=null;
+}
+await update(ref(db),updates);
+if(editingQuestionId===qid){
+editingQuestionId=null;
+$("editQuestionBox").classList.add("hidden");
+}
+showMessage(`Question ${qid} effacée.`);
+await loadAdminData();
+}
+
+$("deleteActiveQuestion").onclick=async()=>{
+if(!isAdmin())return;
+const qid=$("activeQuestionSelect").value;
+if(!qid){showMessage("Aucune question sélectionnée.",true);return;}
+await deleteQuestion(qid);
+};
+
 $("setActiveQuestion").onclick=async()=>{
 if(!isAdmin())return;
 const qid=$("activeQuestionSelect").value;
@@ -543,6 +698,7 @@ await loadAdminData();
 
 $("resetExam").onclick=async()=>{
 if(!isAdmin()||!confirm("Réinitialiser toutes les réponses et le classement ?"))return;
+stopAdminLiveMonitor();
 await update(ref(db),{
 reponses:null,resultats:null,
 "parametres/resultatsPublies":false,
@@ -575,10 +731,11 @@ await loadAdminData();
 }
 
 async function loadAdminData(){
-const [pSnap,qSnap,rSnap,keySnap,pubSnap,resSnap,activeSnap]=await Promise.all([
+const [pSnap,qSnap,rSnap,keySnap,pubSnap,resSnap,activeSnap,startSnap]=await Promise.all([
 get(ref(db,"participants")),get(ref(db,"questionsPublic")),get(ref(db,"reponses")),
 get(ref(db,"answerKeys")),get(ref(db,"parametres/resultatsPublies")),
-get(ref(db,"resultats")),get(ref(db,"parametres/questionActive"))
+get(ref(db,"resultats")),get(ref(db,"parametres/questionActive")),
+get(ref(db,"parametres/questionStartedAt"))
 ]);
 const participants=pSnap.exists()?pSnap.val():{};
 const qs=qSnap.exists()?qSnap.val():{};
@@ -586,6 +743,10 @@ const responses=rSnap.exists()?rSnap.val():{};
 const keys=keySnap.exists()?keySnap.val():{};
 const published=pubSnap.val()===true;
 const activeId=activeSnap.val()||"";
+const startedAtVal=Number(startSnap.val())||0;
+
+cachedQuestions=qs;
+cachedKeys=keys;
 
 const ordered=Object.entries(qs).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
 const sel=$("activeQuestionSelect");sel.innerHTML="";
@@ -600,6 +761,33 @@ const activeQ=ordered.find(([qid])=>qid===activeId)?.[1];
 $("adminLivePreview").innerHTML=activeQ
 ?`<strong>Question active :</strong> ${activeQ.text}<ul style="margin:6px 0 0 18px;padding:0">${normalizeOptions(activeQ.options).map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(keys[activeId]?.correctIndex)===i?"<strong>(Bonne réponse)</strong>":""}</li>`).join("")}</ul>`
 :"Aucune question active.";
+
+startAdminLiveMonitor(activeId,startedAtVal);
+
+const qMgr=$("questionsManager");
+qMgr.innerHTML="";
+if(!ordered.length){
+qMgr.textContent="Aucune question enregistrée.";
+}else{
+const qTable=document.createElement("table");
+qTable.innerHTML="<tr><th>#</th><th>Question</th><th>Bonne réponse</th><th>Actions</th></tr>";
+ordered.forEach(([qid,q],idx)=>{
+const corrIdx=Number(keys[qid]?.correctIndex);
+const corrLabel=Number.isInteger(corrIdx)&&LABELS[corrIdx]?`Choix ${LABELS[corrIdx]}`:"Non définie";
+const tr=document.createElement("tr");
+tr.innerHTML=`<td>${idx+1}</td><td><strong>${q.text||""}</strong><div class="muted small">${normalizeOptions(q.options).map((o,i)=>`${LABELS[i]}: ${o}`).join(" • ")}</div></td><td><span class="pill">${corrLabel}</span></td><td></td>`;
+const editBtn=document.createElement("button");
+editBtn.className="secondary";editBtn.textContent="Corriger";
+editBtn.onclick=()=>openQuestionEditor(qid);
+const delBtn=document.createElement("button");
+delBtn.className="danger";delBtn.textContent="Effacer";
+delBtn.onclick=()=>deleteQuestion(qid);
+tr.lastChild.appendChild(editBtn);
+tr.lastChild.appendChild(delBtn);
+qTable.appendChild(tr);
+});
+qMgr.appendChild(qTable);
+}
 
 $("publicationStatus").textContent=published?"Les résultats ont été publiés.":"Les résultats ne sont pas encore publiés.";
 
