@@ -624,75 +624,89 @@ revealBox.textContent="Temps écoulé — Bonne réponse indisponible.";
 revealBox.classList.remove("hidden");
 }
 
-function renderQuestion(q,launchKey){
-cancelAnimationFrame(rafHandle);
-selectedOption=null;saving=false;
+function renderQuestion(q, launchKey) {
+  cancelAnimationFrame(rafHandle);
+  selectedOption = null;
+  saving = false;
 
-const already=participantAnswers?.[q.id]||null;
-$("participantStatus").classList.add("hidden");
-$("quizArea").classList.remove("hidden");
-$("feedbackBox").classList.add("hidden");
-$("revealBox").classList.add("hidden");
+  const already = participantAnswers?.[q.id] || null;
+  $("participantStatus").classList.add("hidden");
+  $("quizArea").classList.remove("hidden");
+  $("feedbackBox").classList.add("hidden");
+  $("revealBox").classList.add("hidden");
+  $("revealBox").innerHTML = "";
 
-const idx=questions.findIndex(item=>item.id===q.id);
-$("qProgress").textContent=`Question ${idx>=0?idx+1:1} / ${Math.max(questions.length,1)}`;
-$("qText").textContent=q.text||"Question sans titre";
+  const idx = questions.findIndex(item => item.id === q.id);
+  $("qProgress").textContent = `Question ${idx >= 0 ? idx + 1 : 1} / ${Math.max(questions.length, 1)}`;
+  $("qText").textContent = q.text || "Question sans titre";
 
-const container=$("optionsContainer");
-container.innerHTML="";
-const opts=normalizeOptions(q.options);
+  const container = $("optionsContainer");
+  container.innerHTML = "";
+  const opts = normalizeOptions(q.options);
 
-if(!opts.length){
-$("submitAnswer").disabled=true;
-$("feedbackBox").textContent="Les choix de cette question sont indisponibles.";
-$("feedbackBox").classList.remove("hidden");
-return;
-}
+  if (!opts.length) {
+    $("submitAnswer").disabled = true;
+    $("feedbackBox").textContent = "Les choix de cette question sont indisponibles.";
+    $("feedbackBox").classList.remove("hidden");
+    return;
+  }
 
-opts.forEach((optText,i)=>{
-const btn=document.createElement("button");
-btn.type="button";btn.className="opt-btn";
-btn.innerHTML=`<span>${LABELS[i]}. ${optText}</span>`;
-if(already){btn.disabled=true;if(Number(already.selectedIndex)===i)btn.classList.add("selected");}
-else{btn.onclick=()=>{selectedOption=i;container.querySelectorAll(".opt-btn").forEach((b,k)=>b.classList.toggle("selected",k===i));};}
-container.appendChild(btn);
-});
+  opts.forEach((optText, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.innerHTML = `<span>${LABELS[i]}. ${optText}</span>`;
+    if (already) {
+      btn.disabled = true;
+      if (Number(already.selectedIndex) === i) btn.classList.add("selected");
+    } else {
+      btn.onclick = () => {
+        selectedOption = i;
+        container.querySelectorAll(".opt-btn").forEach((b, k) => b.classList.toggle("selected", k === i));
+      };
+    }
+    container.appendChild(btn);
+  });
 
-const remainingAtStart=DURATION_MS-Math.max(0,nowSynced()-currentStartedAt);
-if(remainingAtStart<=0){
-$("submitAnswer").disabled=true;
-$("submitAnswer").textContent="Temps écoulé";
-$("timer").textContent="0.0 s";$("timerBar").style.width="0%";
-revealCorrectAnswer(q,launchKey,already?.selectedIndex ?? null);
-return;
-}
+  const elapsedAtStart = Math.max(0, nowSynced() - currentStartedAt);
+  const remainingAtStart = DURATION_MS - elapsedAtStart;
 
-if(already){
-$("submitAnswer").disabled=true;
-$("submitAnswer").textContent="Réponse enregistrée";
-$("feedbackBox").textContent="Réponse enregistrée. La bonne réponse avec le crochet vert (✓) s'affichera à la fin du chronomètre.";
-$("feedbackBox").classList.remove("hidden");
-}else{
-$("submitAnswer").disabled=false;
-$("submitAnswer").textContent="Valider mon choix";
-}
+  if (remainingAtStart <= 0) {
+    $("submitAnswer").disabled = true;
+    $("submitAnswer").textContent = "Temps écoulé";
+    $("timer").textContent = "0.0 s";
+    $("timerBar").style.width = "0%";
+    revealCorrectAnswer(q, launchKey, already?.selectedIndex ?? null);
+    return;
+  }
 
-const tick=()=>{
-const elapsed=Math.max(0,nowSynced()-currentStartedAt);
-const remainingMs=Math.max(0,DURATION_MS-elapsed);
-$("timer").textContent=(remainingMs/1000).toFixed(1)+" s";
-$("timerBar").style.width=(remainingMs/DURATION_MS*100)+"%";
-if(remainingMs<=0){
-$("timer").textContent="0.0 s";
-$("timerBar").style.width="0%";
-$("submitAnswer").disabled=true;
-const picked=participantAnswers?.[q.id]?.selectedIndex ?? selectedOption;
-revealCorrectAnswer(q,launchKey,picked);
-return;
-}
-rafHandle=requestAnimationFrame(tick);
-};
-rafHandle=requestAnimationFrame(tick);
+  if (already) {
+    $("submitAnswer").disabled = true;
+    $("submitAnswer").textContent = "Réponse enregistrée";
+    $("feedbackBox").textContent = "Réponse enregistrée. La bonne réponse avec le crochet vert (✓) s'affichera à la fin du chronomètre.";
+    $("feedbackBox").classList.remove("hidden");
+  } else {
+    $("submitAnswer").disabled = false;
+    $("submitAnswer").textContent = "Valider mon choix";
+  }
+
+  const tick = () => {
+    if (currentLaunchKey !== launchKey) return;
+    const elapsed = Math.max(0, nowSynced() - currentStartedAt);
+    const remainingMs = Math.max(0, DURATION_MS - elapsed);
+    $("timer").textContent = (remainingMs / 1000).toFixed(1) + " s";
+    $("timerBar").style.width = (remainingMs / DURATION_MS * 100) + "%";
+    if (remainingMs <= 0) {
+      $("timer").textContent = "0.0 s";
+      $("timerBar").style.width = "0%";
+      $("submitAnswer").disabled = true;
+      const picked = participantAnswers?.[q.id]?.selectedIndex ?? selectedOption;
+      revealCorrectAnswer(q, launchKey, picked);
+      return;
+    }
+    rafHandle = requestAnimationFrame(tick);
+  };
+  rafHandle = requestAnimationFrame(tick);
 }
 
 async function submitChoice(timedOut=false,qObj=null){
