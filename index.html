@@ -508,11 +508,13 @@ await loadAdminData();
 return;
 }
 show("participantPanel");
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
 try{
 const profile=await get(ref(db,"participants/"+user.uid));
 $("participantName").textContent=profile.exists()?profile.val().name:"Participant";
-tParticipantSync(user);
-}catch(e){showMessage(friendlyError(e),true);}
+}catch(_){}
+startParticipantSync(user);
 });
 
 function startParticipantSync(user){
@@ -561,14 +563,22 @@ renderQuestion(found,launchKey);
 }
 }
 
-const onErr=e=>{if(e?.code!=="PERMISSION_DENIED")showMessage(friendlyError(e),true);};
+const onErr=e=>{
+if(e?.code==="PERMISSION_DENIED"){
+$("participantStatus").classList.remove("hidden");
+$("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
+return;
+}
+showMessage(friendlyError(e),true);
+};
+
 participantUnsubs.push(
-onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();},onErr),
-onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();},onErr),
-onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();},onErr),
-onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();},onErr),
-onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();},onErr),
-onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();},onErr)
+onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.exists()?s.val()===true:false;render();},onErr),
+onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.exists()?(s.val()||null):null;render();},onErr),
+onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=s.exists()?(Number(s.val())||0):0;render();},onErr),
+onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=s.exists()?(Number(s.val())||0):0;render();},onErr),
+onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.exists()?(s.val()||{}):{};render();},onErr),
+onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.exists()?(s.val()||{}):{};render();},onErr)
 );
 }
 
@@ -738,8 +748,7 @@ root.innerHTML=ranked.length
 ?`<table><tr><th>Rang</th><th>Participant</th><th>Score</th></tr>${ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.score} / ${maxTotal}</td></tr>`).join("")}</table>`
 :"Aucun résultat disponible.";
 }
-
-$("saveAccessCode").onclick=async()=>{
+  $("saveAccessCode").onclick=async()=>{
 if(!isAdmin())return;
 const code=$("adminAccessCode").value.trim();
 if(!code){showMessage("Saisissez un code d'accès avant d'enregistrer.",true);return;}
