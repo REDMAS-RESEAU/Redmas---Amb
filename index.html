@@ -234,6 +234,7 @@ const db=getDatabase(app);
 const $=id=>document.getElementById(id);
 
 let questions=[];
+let currentQuestion=null;
 let currentLaunchKey=null;
 let currentStartedAt=0;
 let selectedOption=null;
@@ -252,8 +253,20 @@ return Date.now()+serverOffsetMs;
 }
 
 function normalizeOptions(rawOpts){
-if(Array.isArray(rawOpts))return rawOpts;
-if(rawOpts && typeof rawOpts==="object")return Object.values(rawOpts);
+if(Array.isArray(rawOpts)){
+return rawOpts.filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="");
+}
+if(rawOpts && typeof rawOpts==="object"){
+const order=["0","1","2","3","a","b","c","d","A","B","C","D"];
+const keys=Object.keys(rawOpts).sort((a,b)=>{
+const ia=order.indexOf(a),ib=order.indexOf(b);
+if(ia!==-1&&ib!==-1)return ia-ib;
+if(ia!==-1)return -1;
+if(ib!==-1)return 1;
+return a.localeCompare(b);
+});
+return keys.map(k=>rawOpts[k]).filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="");
+}
 return [];
 }
 
@@ -279,7 +292,8 @@ const messages={
 "auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
 "auth/invalid-email":"Adresse e-mail invalide.",
 "auth/weak-password":"Le mot de passe doit contenir au moins 6 caractères.",
-"auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect."
+"auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
+"auth/too-many-requests":"Trop de tentatives. Patientez quelques minutes avant de réessayer."
 };
 return messages[e.code]||e.message||"Une erreur est survenue.";
 }
@@ -290,9 +304,15 @@ const clamped=Math.max(0,Math.min(DURATION_MS,elapsedMs));
 return Math.max(0,Math.round(MAX_POINTS*(1-(clamped/DURATION_MS))));
 }
 
-function computeTotalScore(uid,responsesByUid,qsList){
+function computeTotalScore(uid,responsesByUid,keys,qsList){
 const userResp=responsesByUid[uid]||{};
-return qsList.reduce((sum,q)=>sum+(Number(userResp[q.id]?.points)||0),0);
+return qsList.reduce((sum,q)=>{
+const r=userResp[q.id];
+if(!r||r.timedOut)return sum;
+const correctIdx=Number(keys[q.id]?.correctIndex);
+const isCorrect=Number.isInteger(correctIdx) && Number(r.selectedIndex)===correctIdx;
+return sum+computePoints(isCorrect,Number(r.elapsedMs)||0,!!r.timedOut);
+},0);
 }
 
 $("showParticipant").onclick=()=>show("participantAuth");
@@ -335,9 +355,11 @@ await loadAdminData();
 return;
 }
 show("participantPanel");
+try{
 const profile=await get(ref(db,"participants/"+user.uid));
 $("participantName").textContent=profile.exists()?profile.val().name:user.email;
 startParticipantSync(user);
+}catch(e){showMessage(friendlyError(e),true);}
 });
 
 function startParticipantSync(user){
@@ -351,14 +373,15 @@ if(!auth.currentUser||isAdmin()||auth.currentUser.uid!==user.uid)return;
 if(latestPublished===true){cancelAnimationFrame(rafHandle);loadPublicLeaderboard();return;}
 
 questions=Object.entries(latestQMap||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||0)-(b.order||0));
-const currentScore=Object.values(participantAnswers||{}).reduce((acc,r)=>acc+(Number(r.points)||0),0);
-$("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
+const answeredCount=Object.keys(participantAnswers||{}).length;
+$("participantScoreLive").textContent=`Réponses enregistrées : ${answeredCount}`;
 $("participantLeaderboard").classList.add("hidden");
 
 const found=questions.find(q=>q.id===latestActiveId);
 if(!found||!latestStartedAt){
 cancelAnimationFrame(rafHandle);
 currentLaunchKey=null;
+currentQuestion=null;
 $("quizArea").classList.add("hidden");
 $("participantStatus").classList.remove("hidden");
 $("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
@@ -369,37 +392,48 @@ const launchKey=`${found.id}_${latestLaunchId||latestStartedAt}`;
 if(currentLaunchKey!==launchKey){
 currentLaunchKey=launchKey;
 currentStartedAt=Number(latestStartedAt);
+currentQuestion=found;
 renderQuestion(found);
 }
 }
 
-onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();});
-onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();});
-onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();});
-onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();});
-onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();});
-onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();});
+const onErr=e=>{if(e?.code!=="PERMISSION_DENIED")showMessage(friendlyError(e),true);};
+onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();},onErr);
+onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();},onErr);
+onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();},onErr);
+onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();},onErr);
+onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();},onErr);
+onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();},onErr);
 }
 
 function renderQuestion(q){
 cancelAnimationFrame(rafHandle);
 selectedOption=null;saving=false;
 
-const already=participantAnswers[q.id];
+const already=participantAnswers?.[q.id]||null;
 $("participantStatus").classList.add("hidden");
 $("quizArea").classList.remove("hidden");
 $("feedbackBox").classList.add("hidden");
 
 const idx=questions.findIndex(item=>item.id===q.id);
-$("qProgress").textContent=`Question ${idx+1} / ${questions.length}`;
-$("qText").textContent=q.text;
+$("qProgress").textContent=`Question ${idx>=0?idx+1:1} / ${Math.max(questions.length,1)}`;
+$("qText").textContent=q.text||"Question sans titre";
 
 const container=$("optionsContainer");
 container.innerHTML="";
-normalizeOptions(q.options).forEach((optText,i)=>{
+const opts=normalizeOptions(q.options);
+
+if(!opts.length){
+$("submitAnswer").disabled=true;
+$("feedbackBox").textContent="Les choix de cette question sont indisponibles.";
+$("feedbackBox").classList.remove("hidden");
+return;
+}
+
+opts.forEach((optText,i)=>{
 const btn=document.createElement("button");
 btn.type="button";btn.className="opt-btn";btn.textContent=`${LABELS[i]}. ${optText}`;
-if(already){btn.disabled=true;if(already.selectedIndex===i)btn.classList.add("selected");}
+if(already){btn.disabled=true;if(Number(already.selectedIndex)===i)btn.classList.add("selected");}
 else{btn.onclick=()=>{selectedOption=i;container.querySelectorAll(".opt-btn").forEach((b,k)=>b.classList.toggle("selected",k===i));};}
 container.appendChild(btn);
 });
@@ -408,7 +442,7 @@ if(already){
 $("submitAnswer").disabled=true;
 $("submitAnswer").textContent="Réponse enregistrée";
 $("timer").textContent="Terminé";$("timerBar").style.width="0%";
-$("feedbackBox").textContent=`Réponse enregistrée : ${already.points||0} pt(s).`;
+$("feedbackBox").textContent="Réponse enregistrée. Le score sera calculé et publié par l'administration.";
 $("feedbackBox").classList.remove("hidden");
 return;
 }
@@ -428,7 +462,7 @@ rafHandle=requestAnimationFrame(tick);
 }
 
 async function submitChoice(timedOut=false,qObj=null){
-const q=qObj||questions.find(item=>`${item.id}_${currentStartedAt}`===currentLaunchKey||item.id===$("activeQuestionSelect")?.value);
+const q=qObj||currentQuestion;
 if(saving||!q)return;
 const user=auth.currentUser;
 if(!user||isAdmin())return;
@@ -439,20 +473,20 @@ $("submitAnswer").disabled=true;
 $("optionsContainer").querySelectorAll(".opt-btn").forEach(b=>b.disabled=true);
 
 try{
-const elapsedMs=Math.max(0,Math.round(nowSynced()-currentStartedAt));
-const keySnap=await get(ref(db,`answerKeys/${q.id}`));
-const correctIdx=keySnap.exists()?Number(keySnap.val().correctIndex):-1;
-const isCorrect=!timedOut && selectedOption===correctIdx;
-const points=computePoints(isCorrect,elapsedMs,timedOut);
-
-const record={selectedIndex:selectedOption,isCorrect,points,elapsedMs,timedOut:!!timedOut,submittedAt:nowSynced()};
+const elapsedMs=Math.max(0,Math.min(DURATION_MS,Math.round(nowSynced()-currentStartedAt)));
+const record={
+selectedIndex:timedOut?null:selectedOption,
+elapsedMs,
+timedOut:!!timedOut,
+submittedAt:nowSynced()
+};
 await set(ref(db,`reponses/${user.uid}/${q.id}`),record);
 participantAnswers[q.id]=record;
 
-const totalScore=Object.values(participantAnswers).reduce((acc,r)=>acc+(Number(r.points)||0),0);
-$("participantScoreLive").textContent=`Score actuel : ${totalScore} pt`;
+const answeredCount=Object.keys(participantAnswers).length;
+$("participantScoreLive").textContent=`Réponses enregistrées : ${answeredCount}`;
 $("submitAnswer").textContent="Réponse enregistrée";
-$("feedbackBox").textContent=`Choix enregistré (${points} pt(s) sur 1 000).`;
+$("feedbackBox").textContent="Choix enregistré. Attendez la prochaine question ou la publication finale.";
 $("feedbackBox").classList.remove("hidden");
 }catch(e){
 saving=false;$("submitAnswer").disabled=false;
@@ -467,7 +501,9 @@ const snap=await get(ref(db,"resultats"));
 const data=snap.exists()?snap.val():{};
 const ranked=Object.values(data).filter(r=>r.published===true).sort((a,b)=>b.score-a.score);
 const maxTotal=ranked[0]?.maxScore||1000;
+$("participantScoreLive").textContent="Résultats publiés";
 $("quizArea").classList.add("hidden");
+$("participantStatus").classList.remove("hidden");
 $("participantStatus").textContent="Les résultats officiels REDMAS sont publiés !";
 $("participantLeaderboard").classList.remove("hidden");
 const root=$("publicLeaderboard");
@@ -573,7 +609,7 @@ const ranked=Object.entries(participants).map(([uid,p])=>({
 uid,
 name:p.name||p.email||uid,
 email:p.email||"",
-score:computeTotalScore(uid,responses,qsList),
+score:computeTotalScore(uid,responses,keys,qsList),
 answered:qsList.filter(q=>!!responses[uid]?.[q.id]).length
 })).sort((a,b)=>b.score-a.score);
 
@@ -604,17 +640,27 @@ $("leaderboard").innerHTML=pubRanked.length
 
 $("publishResults").onclick=async()=>{
 if(!isAdmin())return;
-const [pSnap,qSnap,rSnap]=await Promise.all([get(ref(db,"participants")),get(ref(db,"questionsPublic")),get(ref(db,"reponses"))]);
+const [pSnap,qSnap,rSnap,keySnap]=await Promise.all([
+get(ref(db,"participants")),get(ref(db,"questionsPublic")),
+get(ref(db,"reponses")),get(ref(db,"answerKeys"))
+]);
 const participants=pSnap.exists()?pSnap.val():{};
 const qs=qSnap.exists()?qSnap.val():{};
 const responses=rSnap.exists()?rSnap.val():{};
+const keys=keySnap.exists()?keySnap.val():{};
 const qsList=Object.entries(qs).map(([id,v])=>({id,...v}));
 const maxScore=Math.max(MAX_POINTS,qsList.length*MAX_POINTS);
 const entries=Object.entries(participants);
 if(!entries.length){showMessage("Aucun participant inscrit.",true);return;}
 const results={};
 for(const [uid,p] of entries){
-results[uid]={name:p.name||p.email||"Participant",score:computeTotalScore(uid,responses,qsList),maxScore,published:true,publishedAt:nowSynced()};
+results[uid]={
+name:p.name||p.email||"Participant",
+score:computeTotalScore(uid,responses,keys,qsList),
+maxScore,
+published:true,
+publishedAt:nowSynced()
+};
 }
 await update(ref(db),{resultats:results,"parametres/resultatsPublies":true});
 showMessage("Résultat final publié.");
@@ -622,4 +668,4 @@ await loadAdminData();
 };
 </script>
 </body>
-</html>{
+</html>
