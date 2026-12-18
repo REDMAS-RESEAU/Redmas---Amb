@@ -75,20 +75,18 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <section id="home" class="card">
 <h1>Bienvenue sur la plateforme REDMAS</h1>
 <p class="muted">Choisissez votre espace de connexion.</p>
-<button id="showParticipant">Espace participant</button>
+<button id="showParticipant">Espace participant (Code d'accès)</button>
 <button id="showAdmin" class="secondary">Espace administration</button>
 </section>
 
 <section id="participantAuth" class="card hidden">
-<h2>Espace participant</h2>
-<label>Nom complet (inscription)</label>
-<input id="pName" placeholder="Votre nom complet">
-<label>Adresse e-mail</label>
-<input id="pEmail" type="email" placeholder="nom@exemple.com">
-<label>Mot de passe</label>
-<input id="pPassword" type="password" minlength="6">
-<button id="pRegister">Créer mon compte</button>
-<button id="pLogin" class="secondary">Me connecter</button>
+<h2>Connexion participant</h2>
+<div class="notice">Entrez votre nom et prénom ainsi que le code communiqué par l'administration REDMAS.</div>
+<label>Nom et prénom</label>
+<input id="pFullName" placeholder="Ex. : Kodjo Mensah">
+<label>Code d'accès de l'examen</label>
+<input id="pCode" placeholder="Ex. : REDMAS-2026" autocomplete="off">
+<button id="pEnterExam">Rejoindre l'examen</button>
 <button class="light back">Retour</button>
 </section>
 
@@ -108,10 +106,10 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <div>
 <h2>Mon espace participant</h2>
 <div id="participantName" class="muted"></div>
-<div id="participantScoreLive" class="pill" style="margin-top:6px">Score actuel : 0 pt</div>
+<div id="participantScoreLive" class="pill" style="margin-top:6px">Réponses enregistrées : 0</div>
 </div>
 <div style="text-align:right">
-<span class="pill">Confidentiel</span><br>
+<span class="pill">Session par code</span><br>
 <button id="pLogout" class="light">Déconnexion</button>
 </div>
 </div>
@@ -148,6 +146,17 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <div style="text-align:right">
 <span class="pill">Administration</span><br>
 <button id="aLogout" class="light">Déconnexion</button>
+</div>
+</div>
+
+<h3>Code d'accès des participants</h3>
+<div class="row">
+<div>
+<label>Code actuel à communiquer</label>
+<input id="adminAccessCode" placeholder="Ex. : REDMAS-2026">
+</div>
+<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+<button id="saveAccessCode" class="secondary">Enregistrer le code</button>
 </div>
 </div>
 
@@ -241,7 +250,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-getAuth,createUserWithEmailAndPassword,
+getAuth,signInAnonymously,
 signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
@@ -331,11 +340,10 @@ function show(id){hideAll();$(id).classList.remove("hidden");}
 
 function friendlyError(e){
 const messages={
-"auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
 "auth/invalid-email":"Adresse e-mail invalide.",
-"auth/weak-password":"Le mot de passe doit contenir au moins 6 caractères.",
 "auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
-"auth/too-many-requests":"Trop de tentatives. Patientez quelques minutes avant de réessayer."
+"auth/too-many-requests":"Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+"auth/operation-not-allowed":"Activez la connexion anonyme dans Firebase Authentication."
 };
 return messages[e.code]||e.message||"Une erreur est survenue.";
 }
@@ -407,19 +415,25 @@ $("showParticipant").onclick=()=>show("participantAuth");
 $("showAdmin").onclick=()=>show("adminAuth");
 document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));
 
-$("pRegister").onclick=async()=>{
+$("pEnterExam").onclick=async()=>{
 try{
-const name=$("pName").value.trim(),email=$("pEmail").value.trim(),password=$("pPassword").value;
-if(!name||!email||!password)throw new Error("Remplissez tous les champs.");
-const cred=await createUserWithEmailAndPassword(auth,email,password);
-await set(ref(db,"participants/"+cred.user.uid),{name,email,createdAt:nowSynced()});
-showMessage("Compte créé. Bienvenue chez REDMAS.");
-}catch(e){showMessage(friendlyError(e),true);}
-};
+const fullName=$("pFullName").value.trim();
+const code=$("pCode").value.trim();
+if(!fullName||!code)throw new Error("Indiquez votre nom et prénom ainsi que le code d'accès.");
 
-$("pLogin").onclick=async()=>{
-try{
-await signInWithEmailAndPassword(auth,$("pEmail").value.trim(),$("pPassword").value);
+const codeSnap=await get(ref(db,"parametres/codeAcces"));
+const expectedCode=codeSnap.exists()?String(codeSnap.val()||"").trim():"";
+if(!expectedCode||code.toUpperCase()!==expectedCode.toUpperCase()){
+throw new Error("Code d'accès invalide ou non activé par l'administration.");
+}
+
+const cred=await signInAnonymously(auth);
+await set(ref(db,"participants/"+cred.user.uid),{
+name:fullName,
+accessCode:expectedCode,
+joinedAt:nowSynced()
+});
+showMessage("Connexion réussie. Bienvenue chez REDMAS.");
 }catch(e){showMessage(friendlyError(e),true);}
 };
 
@@ -446,7 +460,7 @@ return;
 show("participantPanel");
 try{
 const profile=await get(ref(db,"participants/"+user.uid));
-$("participantName").textContent=profile.exists()?profile.val().name:user.email;
+$("participantName").textContent=profile.exists()?profile.val().name:"Participant";
 startParticipantSync(user);
 }catch(e){showMessage(friendlyError(e),true);}
 });
@@ -601,6 +615,14 @@ root.innerHTML=ranked.length
 :"Aucun résultat disponible.";
 }
 
+$("saveAccessCode").onclick=async()=>{
+if(!isAdmin())return;
+const code=$("adminAccessCode").value.trim();
+if(!code){showMessage("Saisissez un code d'accès avant d'enregistrer.",true);return;}
+await set(ref(db,"parametres/codeAcces"),code);
+showMessage(`Code d'accès mis à jour : ${code}`);
+};
+
 $("addQuestion").onclick=async()=>{
 if(!isAdmin())return;
 const text=$("newQuestion").value.trim(),opts=[0,1,2,3].map(i=>$("opt"+i).value.trim()),correctIdx=Number($("correctIndex").value);
@@ -731,11 +753,11 @@ await loadAdminData();
 }
 
 async function loadAdminData(){
-const [pSnap,qSnap,rSnap,keySnap,pubSnap,resSnap,activeSnap,startSnap]=await Promise.all([
+const [pSnap,qSnap,rSnap,keySnap,pubSnap,resSnap,activeSnap,startSnap,codeSnap]=await Promise.all([
 get(ref(db,"participants")),get(ref(db,"questionsPublic")),get(ref(db,"reponses")),
 get(ref(db,"answerKeys")),get(ref(db,"parametres/resultatsPublies")),
 get(ref(db,"resultats")),get(ref(db,"parametres/questionActive")),
-get(ref(db,"parametres/questionStartedAt"))
+get(ref(db,"parametres/questionStartedAt")),get(ref(db,"parametres/codeAcces"))
 ]);
 const participants=pSnap.exists()?pSnap.val():{};
 const qs=qSnap.exists()?qSnap.val():{};
@@ -744,6 +766,7 @@ const keys=keySnap.exists()?keySnap.val():{};
 const published=pubSnap.val()===true;
 const activeId=activeSnap.val()||"";
 const startedAtVal=Number(startSnap.val())||0;
+if(codeSnap.exists())$("adminAccessCode").value=codeSnap.val()||"";
 
 cachedQuestions=qs;
 cachedKeys=keys;
@@ -795,8 +818,8 @@ const qsList=ordered.map(([id,v])=>({id,...v}));
 const maxTotal=qsList.length*MAX_POINTS;
 const ranked=Object.entries(participants).map(([uid,p])=>({
 uid,
-name:p.name||p.email||uid,
-email:p.email||"",
+name:p.name||uid,
+code:p.accessCode||"",
 score:computeTotalScore(uid,responses,keys,qsList),
 answered:qsList.filter(q=>!!responses[uid]?.[q.id]).length
 })).sort((a,b)=>b.score-a.score);
@@ -809,7 +832,7 @@ const table=document.createElement("table");
 table.innerHTML="<tr><th>Rang</th><th>Participant</th><th>Score</th><th>Réponses</th><th>Action</th></tr>";
 ranked.forEach((p,i)=>{
 const tr=document.createElement("tr");
-tr.innerHTML=`<td>${i+1}</td><td>${p.name}<div class="muted small">${p.email}</div></td><td><strong>${p.score}</strong> / ${maxTotal}</td><td>${p.answered}/${qsList.length}</td><td></td>`;
+tr.innerHTML=`<td>${i+1}</td><td>${p.name}<div class="muted small">${p.code?"Code : "+p.code:""}</div></td><td><strong>${p.score}</strong> / ${maxTotal}</td><td>${p.answered}/${qsList.length}</td><td></td>`;
 const btn=document.createElement("button");
 btn.className="danger";btn.textContent="Supprimer";
 btn.onclick=()=>deleteParticipant(p.uid,p.name);
@@ -843,7 +866,7 @@ if(!entries.length){showMessage("Aucun participant inscrit.",true);return;}
 const results={};
 for(const [uid,p] of entries){
 results[uid]={
-name:p.name||p.email||"Participant",
+name:p.name||"Participant",
 score:computeTotalScore(uid,responses,keys,qsList),
 maxScore,
 published:true,
