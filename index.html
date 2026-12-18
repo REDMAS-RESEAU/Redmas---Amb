@@ -85,7 +85,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <label>Nom et prénom</label>
 <input id="pFullName" placeholder="Ex. : Kodjo Mensah">
 <label>Code d'accès de l'examen</label>
-<input id="pCode" placeholder="Ex. : REDMAS-2026" autocomplete="off">
+<input id="pCode" placeholder="Ex. : AMB-RED19" autocomplete="off">
 <button id="pEnterExam">Rejoindre l'examen</button>
 <button class="light back">Retour</button>
 </section>
@@ -153,7 +153,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <div class="row">
 <div>
 <label>Code actuel à communiquer</label>
-<input id="adminAccessCode" placeholder="Ex. : REDMAS-2026">
+<input id="adminAccessCode" placeholder="Ex. : AMB-RED19">
 </div>
 <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
 <button id="saveAccessCode" class="secondary">Enregistrer le code</button>
@@ -250,7 +250,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-getAuth,signInAnonymously,
+getAuth,createUserWithEmailAndPassword,
 signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
@@ -288,6 +288,9 @@ let saving=false;
 let participantAnswers={};
 let serverOffsetMs=0;
 let listenersStarted=false;
+let participantUnsubs=[];
+let latestPublishedState=false;
+let participantSyncToken=0;
 
 let adminRafHandle=null;
 let adminLiveUnsub=null;
@@ -343,7 +346,8 @@ const messages={
 "auth/invalid-email":"Adresse e-mail invalide.",
 "auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
 "auth/too-many-requests":"Trop de tentatives. Patientez quelques minutes avant de réessayer.",
-"auth/operation-not-allowed":"Activez la connexion anonyme dans Firebase Authentication."
+"auth/operation-not-allowed":"Activez la connexion par e-mail/mot de passe dans Firebase Authentication.",
+"auth/admin-restricted-operation":"Opération restreinte dans Firebase Authentication."
 };
 return messages[e.code]||e.message||"Une erreur est survenue.";
 }
@@ -368,6 +372,19 @@ return sum+computePoints(isCorrect,Number(r.elapsedMs)||0,!!r.timedOut);
 function stopAdminLiveMonitor(){
 if(adminRafHandle){cancelAnimationFrame(adminRafHandle);adminRafHandle=null;}
 if(typeof adminLiveUnsub==="function"){adminLiveUnsub();adminLiveUnsub=null;}
+}
+
+function stopParticipantSync(){
+participantUnsubs.forEach(unsub=>{
+if(typeof unsub==="function")unsub();
+});
+participantUnsubs=[];
+listenersStarted=false;
+latestPublishedState=false;
+participantSyncToken++;
+currentLaunchKey=null;
+currentQuestion=null;
+participantAnswers={};
 }
 
 function startAdminLiveMonitor(activeId,startedAt){
@@ -419,7 +436,9 @@ $("pEnterExam").onclick=async()=>{
 try{
 const fullName=$("pFullName").value.trim();
 const code=$("pCode").value.trim();
-if(!fullName||!code)throw new Error("Indiquez votre nom et prénom ainsi que le code d'accès.");
+if(!fullName||!code){
+throw new Error("Indiquez votre nom et prénom ainsi que le code d'accès.");
+}
 
 const codeSnap=await get(ref(db,"parametres/codeAcces"));
 const expectedCode=codeSnap.exists()?String(codeSnap.val()||"").trim():"";
@@ -427,12 +446,23 @@ if(!expectedCode||code.toUpperCase()!==expectedCode.toUpperCase()){
 throw new Error("Code d'accès invalide ou non activé par l'administration.");
 }
 
-const cred=await signInAnonymously(auth);
+const slug=fullName
+.toLowerCase()
+.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+.replace(/[^a-z0-9]+/g,".")
+.replace(/^\.+|\.+$/g,"")||"ambassadeur";
+const sessionTag=expectedCode.toLowerCase().replace(/[^a-z0-9]+/g,"");
+const uniqueSuffix=`${Date.now().toString(36)}.${Math.random().toString(36).slice(2,6)}`;
+const techEmail=`${slug}.${sessionTag}.${uniqueSuffix}@session.redmas.local`;
+const techPass=`Redmas#${sessionTag}#2026!`;
+
+const cred=await createUserWithEmailAndPassword(auth,techEmail,techPass);
 await set(ref(db,"participants/"+cred.user.uid),{
 name:fullName,
 accessCode:expectedCode,
 joinedAt:nowSynced()
 });
+$("participantName").textContent=fullName;
 showMessage("Connexion réussie. Bienvenue chez REDMAS.");
 }catch(e){showMessage(friendlyError(e),true);}
 };
@@ -445,14 +475,15 @@ showMessage("Bienvenue dans l'administration REDMAS.");
 }catch(e){showMessage(friendlyError(e),true);}
 };
 
-$("pLogout").onclick=()=>signOut(auth);
+$("pLogout").onclick=()=>{stopParticipantSync();signOut(auth);};
 $("aLogout").onclick=()=>{stopAdminLiveMonitor();signOut(auth);};
 
 onAuthStateChanged(auth,async user=>{
 cancelAnimationFrame(rafHandle);
 stopAdminLiveMonitor();
-if(!user){show("home");return;}
+if(!user){stopParticipantSync();show("home");return;}
 if(user.uid===ADMIN_UID){
+stopParticipantSync();
 show("adminPanel");
 await loadAdminData();
 return;
@@ -466,19 +497,27 @@ startParticipantSync(user);
 });
 
 function startParticipantSync(user){
-if(listenersStarted)return;
+stopParticipantSync();
 listenersStarted=true;
 
 let latestPublished=false,latestActiveId=null,latestStartedAt=0,latestLaunchId=0,latestQMap={};
 
 function render(){
 if(!auth.currentUser||isAdmin()||auth.currentUser.uid!==user.uid)return;
-if(latestPublished===true){cancelAnimationFrame(rafHandle);loadPublicLeaderboard();return;}
+latestPublishedState=latestPublished===true;
+$("participantLeaderboard").classList.add("hidden");
 
+if(latestPublishedState){
+cancelAnimationFrame(rafHandle);
+const token=++participantSyncToken;
+loadPublicLeaderboard(token);
+return;
+}
+
+participantSyncToken++;
 questions=Object.entries(latestQMap||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||0)-(b.order||0));
 const answeredCount=Object.keys(participantAnswers||{}).length;
 $("participantScoreLive").textContent=`Réponses enregistrées : ${answeredCount}`;
-$("participantLeaderboard").classList.add("hidden");
 
 const found=questions.find(q=>q.id===latestActiveId);
 if(!found||!latestStartedAt){
@@ -501,12 +540,14 @@ renderQuestion(found);
 }
 
 const onErr=e=>{if(e?.code!=="PERMISSION_DENIED")showMessage(friendlyError(e),true);};
-onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();},onErr);
-onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();},onErr);
-onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();},onErr);
-onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();},onErr);
-onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();},onErr);
-onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();},onErr);
+participantUnsubs.push(
+onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();},onErr),
+onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();},onErr),
+onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();},onErr),
+onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();},onErr),
+onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();},onErr),
+onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();},onErr)
+);
 }
 
 function renderQuestion(q){
@@ -599,8 +640,10 @@ showMessage(friendlyError(e),true);
 }
 $("submitAnswer").onclick=()=>submitChoice(false);
 
-async function loadPublicLeaderboard(){
+async function loadPublicLeaderboard(token=participantSyncToken){
+if(!latestPublishedState||token!==participantSyncToken)return;
 const snap=await get(ref(db,"resultats"));
+if(!latestPublishedState||token!==participantSyncToken)return;
 const data=snap.exists()?snap.val():{};
 const ranked=Object.values(data).filter(r=>r.published===true).sort((a,b)=>b.score-a.score);
 const maxTotal=ranked[0]?.maxScore||1000;
