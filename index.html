@@ -10,7 +10,7 @@
 :root{
 --orange:#f28c00;--navy:#102b50;
 --bg:#f4f6fa;--ink:#172235;
---muted:#64748b;--line:#dce3ec
+--muted:#64748b;--line:#dce3ec;--danger:#b91c1c
 }
 *{box-sizing:border-box}
 body{
@@ -18,96 +18,46 @@ margin:0;background:var(--bg);color:var(--ink);
 font:16px/1.5 system-ui,sans-serif;
 position:relative;min-height:100vh;overflow-x:hidden
 }
-/* Logo REDMAS en filigrane au fond de l'interface */
 body::before{
-content:"";
-position:fixed;inset:0;
+content:"";position:fixed;inset:0;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23f28c00' stroke-width='10' opacity='0.09'%3E%3Ccircle cx='160' cy='140' r='108'/%3E%3Ccircle cx='160' cy='140' r='84'/%3E%3Ccircle cx='160' cy='140' r='60'/%3E%3Ccircle cx='160' cy='140' r='36'/%3E%3Ccircle cx='160' cy='140' r='14'/%3E%3C/g%3E%3Cpolygon points='85,68 168,142 158,34' fill='%23f28c00' opacity='0.09'/%3E%3Ctext x='160' y='288' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='38' letter-spacing='6' fill='%23102b50' opacity='0.08'%3EREDMAS%3C/text%3E%3C/svg%3E");
-background-repeat:no-repeat;
-background-position:center 55%;
-background-size:min(72vw,520px);
-pointer-events:none;
-z-index:0
+background-repeat:no-repeat;background-position:center 55%;
+background-size:min(72vw,520px);pointer-events:none;z-index:0
 }
 header,main{position:relative;z-index:1}
-header{
-background:var(--navy);color:white;padding:20px 16px;
-border-bottom:5px solid var(--orange)
-}
+header{background:var(--navy);color:white;padding:20px 16px;border-bottom:5px solid var(--orange)}
 .wrap{max-width:980px;margin:auto;padding:0 16px}
 .brand{font-weight:900;letter-spacing:2px;color:#ffad32;font-size:26px}
 .sub{font-weight:700}
 main{max-width:980px;margin:24px auto;padding:0 16px}
-.card{
-background:rgba(255,255,255,0.95);border:1px solid var(--line);
-border-radius:16px;padding:20px;margin-bottom:16px;
-box-shadow:0 5px 20px #102b500c
-}
+.card{background:rgba(255,255,255,0.95);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #102b500c}
 h1,h2,h3{color:var(--navy);line-height:1.2}
-h1{font-size:25px}
-h2{font-size:20px;margin-top:0}
+h1{font-size:25px}h2{font-size:20px;margin-top:0}
 label{display:block;font-weight:650;margin:12px 0 5px}
-input,select,textarea{
-width:100%;padding:12px;border:1px solid #cbd5e1;
-border-radius:9px;font:inherit;background:#fff
-}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
 textarea{min-height:80px}
-button{
-border:0;border-radius:9px;padding:12px 16px;
-font:inherit;font-weight:750;cursor:pointer;
-background:var(--orange);color:#172235;margin:8px 6px 0 0
-}
+button{border:0;border-radius:9px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer;background:var(--orange);color:#172235;margin:8px 6px 0 0}
 button.secondary{background:var(--navy);color:white}
 button.light{background:#e8eef6;color:var(--navy)}
+button.danger{background:var(--danger);color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.row>*{flex:1;min-width:210px}
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-.notice{
-padding:12px;border-radius:10px;background:#fff6e8;
-border:1px solid #f6d6a7;color:#744300;margin:10px 0
-}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:210px}
+.hidden{display:none!important}.muted{color:var(--muted)}
+.notice{padding:12px;border-radius:10px;background:#fff6e8;border:1px solid #f6d6a7;color:#744300;margin:10px 0}
 .error{background:#fff0f0;border-color:#ffcaca;color:#9b1c1c}
 .success{background:#edfff4;border-color:#b9ebca;color:#176536}
-.pill{
-display:inline-block;padding:4px 9px;border-radius:999px;
-background:#e8eef6;color:var(--navy);
-font-size:13px;font-weight:700
-}
-.question{
-border:1px solid var(--line);border-radius:12px;
-padding:15px;margin:12px 0;background:#fff
-}
-.options-grid{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:10px;margin-top:12px
-}
-.opt-btn{
-display:block;width:100%;text-align:left;margin:0;
-padding:14px;border:2px solid var(--line);
-background:#f8fafc;color:var(--ink);border-radius:11px
-}
-.opt-btn.selected{
-border-color:var(--navy);background:#e8eef6
-}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e8eef6;color:var(--navy);font-size:13px;font-weight:700}
+.question{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#fff}
+.options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.opt-btn{display:block;width:100%;text-align:left;margin:0;padding:14px;border:2px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:11px}
+.opt-btn.selected{border-color:var(--navy);background:#e8eef6}
 .timer{font-size:22px;font-weight:900;color:var(--orange)}
 .bar{height:10px;background:#e5eaf1;border-radius:10px;overflow:hidden;margin-top:8px}
-.bar>div{
-height:100%;background:var(--orange);width:100%;
-transition:width .25s linear
-}
-.item{border-top:1px solid var(--line);padding:14px 0}
+.bar>div{height:100%;background:var(--orange);width:100%;transition:width .2s linear}
 .small{font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:12px}
 td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
-.publish{
-background:var(--orange);color:#172235;
-font-size:18px;width:100%;padding:17px
-}
-@media(max-width:600px){
-.card{padding:16px}.brand{font-size:23px}
-}
+.publish{background:var(--orange);color:#172235;font-size:18px;width:100%;padding:17px}
 </style>
 </head>
 
@@ -166,25 +116,19 @@ font-size:18px;width:100%;padding:17px
 </div>
 </div>
 
-<div id="participantStatus" class="notice">
-Chargement de la formation…
-</div>
+<div id="participantStatus" class="notice">Chargement de la formation…</div>
 
 <div id="quizArea" class="hidden">
 <div class="row">
 <div><span id="qProgress" class="pill"></span></div>
-<div style="text-align:right">
-<span class="timer" id="timer">30.0 s</span>
-</div>
+<div style="text-align:right"><span class="timer" id="timer">30.0 s</span></div>
 </div>
 <div class="bar"><div id="timerBar"></div></div>
-
 <div class="question">
 <h3 id="qText"></h3>
-<div class="muted small">Choisissez l'une des 4 réponses avant la fin des 30 secondes (jusqu'à 1 000 pts selon votre rapidité).</div>
+<div class="muted small">Répondez en même temps que tous les participants avant la fin des 30 secondes.</div>
 <div id="optionsContainer" class="options-grid"></div>
 </div>
-
 <div id="feedbackBox" class="notice hidden"></div>
 <button id="submitAnswer">Valider mon choix</button>
 </div>
@@ -199,16 +143,12 @@ Chargement de la formation…
 <div class="row">
 <div>
 <h2>Tableau de bord administrateur</h2>
-<div class="muted">Gestion privée de la formation REDMAS</div>
+<div class="muted">Pilotage synchronisé & classement automatique</div>
 </div>
 <div style="text-align:right">
 <span class="pill">Administration</span><br>
 <button id="aLogout" class="light">Déconnexion</button>
 </div>
-</div>
-
-<div class="notice">
-Chaque question vaut jusqu'à 1 000 points (30 s max : plus la réponse est rapide, plus les points sont élevés). Le classement est calculé automatiquement.
 </div>
 
 <h3>Pilotage de la question affichée aux participants</h3>
@@ -218,8 +158,9 @@ Chaque question vaut jusqu'à 1 000 points (30 s max : plus la réponse est rapi
 <select id="activeQuestionSelect"></select>
 </div>
 <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
-<button id="setActiveQuestion" class="secondary">Afficher cette question</button>
+<button id="setActiveQuestion" class="secondary">Lancer cette question pour tous</button>
 <button id="resetExam" class="light">Réinitialiser l'examen</button>
+<button id="purgeParticipants" class="danger">Supprimer tous les anciens participants</button>
 </div>
 </div>
 <div id="adminLivePreview" class="question"></div>
@@ -246,19 +187,15 @@ Chaque question vaut jusqu'à 1 000 points (30 s max : plus la réponse est rapi
 
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 
-<h3>Participants et scores automatiques</h3>
+<h3>Classement automatique & gestion des participants</h3>
 <button id="refreshAdmin" class="secondary">Actualiser les données</button>
 <div id="adminData" class="muted">Chargement des données…</div>
 
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 
 <h3>Publication générale</h3>
-<div id="publicationStatus" class="notice">
-Les résultats ne sont pas encore publiés.
-</div>
-<button id="publishResults" class="publish">
-AFFICHER / PUBLIER LE RÉSULTAT FINAL
-</button>
+<div id="publicationStatus" class="notice">Les résultats ne sont pas encore publiés.</div>
+<button id="publishResults" class="publish">AFFICHER / PUBLIER LE RÉSULTAT FINAL</button>
 
 <h3>Classement général REDMAS</h3>
 <div id="leaderboard">Aucun résultat publié.</div>
@@ -266,14 +203,11 @@ AFFICHER / PUBLIER LE RÉSULTAT FINAL
 </main>
 
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
 getAuth,createUserWithEmailAndPassword,
 signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
 import {
 getDatabase,ref,get,set,update,onValue
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -300,14 +234,22 @@ const db=getDatabase(app);
 const $=id=>document.getElementById(id);
 
 let questions=[];
-let currentQuestion=null;
+let currentLaunchKey=null;
+let currentStartedAt=0;
 let selectedOption=null;
-let questionStartTime=0;
 let rafHandle=null;
 let saving=false;
 let participantAnswers={};
-let publicationListenerStarted=false;
-let activeQuestionListenerStarted=false;
+let serverOffsetMs=0;
+let listenersStarted=false;
+
+onValue(ref(db,".info/serverTimeOffset"),snap=>{
+serverOffsetMs=Number(snap.val())||0;
+});
+
+function nowSynced(){
+return Date.now()+serverOffsetMs;
+}
 
 function normalizeOptions(rawOpts){
 if(Array.isArray(rawOpts))return rawOpts;
@@ -328,32 +270,24 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function hideAll(){
-["home","participantAuth","adminAuth","participantPanel","adminPanel"]
-.forEach(id=>$(id).classList.add("hidden"));
+["home","participantAuth","adminAuth","participantPanel","adminPanel"].forEach(id=>$(id).classList.add("hidden"));
 }
-
-function show(id){
-hideAll();
-$(id).classList.remove("hidden");
-}
+function show(id){hideAll();$(id).classList.remove("hidden");}
 
 function friendlyError(e){
 const messages={
 "auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.",
 "auth/invalid-email":"Adresse e-mail invalide.",
 "auth/weak-password":"Le mot de passe doit contenir au moins 6 caractères.",
-"auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect.",
-"auth/operation-not-allowed":"Activez Email/Password dans Firebase Authentication."
+"auth/invalid-credential":"Adresse e-mail ou mot de passe incorrect."
 };
 return messages[e.code]||e.message||"Une erreur est survenue.";
 }
 
-// Calcul dégressif des points sur 1 000 en 30 secondes
 function computePoints(isCorrect,elapsedMs,timedOut){
 if(!isCorrect||timedOut)return 0;
 const clamped=Math.max(0,Math.min(DURATION_MS,elapsedMs));
-const ratio=1-(clamped/DURATION_MS);
-return Math.max(0,Math.round(MAX_POINTS*ratio));
+return Math.max(0,Math.round(MAX_POINTS*(1-(clamped/DURATION_MS))));
 }
 
 function computeTotalScore(uid,responsesByUid,qsList){
@@ -367,39 +301,24 @@ document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("home"));
 
 $("pRegister").onclick=async()=>{
 try{
-const name=$("pName").value.trim();
-const email=$("pEmail").value.trim();
-const password=$("pPassword").value;
+const name=$("pName").value.trim(),email=$("pEmail").value.trim(),password=$("pPassword").value;
 if(!name||!email||!password)throw new Error("Remplissez tous les champs.");
-if(password.length<6)throw new Error("Mot de passe : 6 caractères minimum.");
-
 const cred=await createUserWithEmailAndPassword(auth,email,password);
-await set(ref(db,"participants/"+cred.user.uid),{
-name,email,createdAt:Date.now()
-});
+await set(ref(db,"participants/"+cred.user.uid),{name,email,createdAt:nowSynced()});
 showMessage("Compte créé. Bienvenue chez REDMAS.");
 }catch(e){showMessage(friendlyError(e),true);}
 };
 
 $("pLogin").onclick=async()=>{
 try{
-const email=$("pEmail").value.trim();
-const password=$("pPassword").value;
-if(!email||!password)throw new Error("Renseignez votre e-mail et votre mot de passe.");
-await signInWithEmailAndPassword(auth,email,password);
+await signInWithEmailAndPassword(auth,$("pEmail").value.trim(),$("pPassword").value);
 }catch(e){showMessage(friendlyError(e),true);}
 };
 
 $("aLogin").onclick=async()=>{
 try{
-const email=$("aEmail").value.trim();
-const password=$("aPassword").value;
-if(!email||!password)throw new Error("Renseignez l'e-mail et le mot de passe administrateur.");
-const cred=await signInWithEmailAndPassword(auth,email,password);
-if(cred.user.uid!==ADMIN_UID){
-await signOut(auth);
-throw new Error("Ce compte ne possède pas les droits administrateur.");
-}
+const cred=await signInWithEmailAndPassword(auth,$("aEmail").value.trim(),$("aPassword").value);
+if(cred.user.uid!==ADMIN_UID){await signOut(auth);throw new Error("Accès administrateur refusé.");}
 showMessage("Bienvenue dans l'administration REDMAS.");
 }catch(e){showMessage(friendlyError(e),true);}
 };
@@ -410,115 +329,61 @@ $("aLogout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
 cancelAnimationFrame(rafHandle);
 if(!user){show("home");return;}
-
 if(user.uid===ADMIN_UID){
 show("adminPanel");
 await loadAdminData();
 return;
 }
-
 show("participantPanel");
-try{
 const profile=await get(ref(db,"participants/"+user.uid));
 $("participantName").textContent=profile.exists()?profile.val().name:user.email;
-startPublicationListener();
-startActiveQuestionListener(user);
-}catch(e){showMessage(friendlyError(e),true);}
+startParticipantSync(user);
 });
 
-function startPublicationListener(){
-if(publicationListenerStarted)return;
-publicationListenerStarted=true;
+function startParticipantSync(user){
+if(listenersStarted)return;
+listenersStarted=true;
 
-onValue(ref(db,"parametres/resultatsPublies"),async snap=>{
-if(snap.val()===true && auth.currentUser && !isAdmin()){
-cancelAnimationFrame(rafHandle);
-await loadPublicLeaderboard();
-}
-},err=>{
-if(err?.code!=="PERMISSION_DENIED")showMessage(friendlyError(err),true);
-});
-}
+let latestPublished=false,latestActiveId=null,latestStartedAt=0,latestLaunchId=0,latestQMap={};
 
-function startActiveQuestionListener(user){
-if(activeQuestionListenerStarted)return;
-activeQuestionListenerStarted=true;
+function render(){
+if(!auth.currentUser||isAdmin()||auth.currentUser.uid!==user.uid)return;
+if(latestPublished===true){cancelAnimationFrame(rafHandle);loadPublicLeaderboard();return;}
 
-let latestPublished=false;
-let latestActiveId=null;
-let latestQMap={};
-
-async function syncParticipantView(){
-if(!auth.currentUser || isAdmin() || auth.currentUser.uid!==user.uid)return;
-
-if(latestPublished===true){
-cancelAnimationFrame(rafHandle);
-await loadPublicLeaderboard();
-return;
-}
-
-questions=Object.entries(latestQMap||{})
-.map(([id,v])=>({id,...v}))
-.sort((a,b)=>(a.order||0)-(b.order||0));
-
-const currentScore=Object.values(participantAnswers||{})
-.reduce((acc,r)=>acc+(Number(r.points)||0),0);
+questions=Object.entries(latestQMap||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||0)-(b.order||0));
+const currentScore=Object.values(participantAnswers||{}).reduce((acc,r)=>acc+(Number(r.points)||0),0);
 $("participantScoreLive").textContent=`Score actuel : ${currentScore} pt`;
-
-const activeId=latestActiveId||null;
 $("participantLeaderboard").classList.add("hidden");
 
-if(!questions.length || !activeId){
+const found=questions.find(q=>q.id===latestActiveId);
+if(!found||!latestStartedAt){
 cancelAnimationFrame(rafHandle);
+currentLaunchKey=null;
 $("quizArea").classList.add("hidden");
 $("participantStatus").classList.remove("hidden");
-$("participantStatus").textContent=
-"En attente de l'affichage d'une question par le professeur…";
+$("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
 return;
 }
 
-const found=questions.find(q=>q.id===activeId);
-if(!found){
+const launchKey=`${found.id}_${latestLaunchId||latestStartedAt}`;
+if(currentLaunchKey!==launchKey){
+currentLaunchKey=launchKey;
+currentStartedAt=Number(latestStartedAt);
+renderQuestion(found);
+}
+}
+
+onValue(ref(db,"parametres/resultatsPublies"),s=>{latestPublished=s.val()===true;render();});
+onValue(ref(db,"parametres/questionActive"),s=>{latestActiveId=s.val()||null;render();});
+onValue(ref(db,"parametres/questionStartedAt"),s=>{latestStartedAt=Number(s.val())||0;render();});
+onValue(ref(db,"parametres/questionLaunchId"),s=>{latestLaunchId=Number(s.val())||0;render();});
+onValue(ref(db,"questionsPublic"),s=>{latestQMap=s.val()||{};render();});
+onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render();});
+}
+
+function renderQuestion(q){
 cancelAnimationFrame(rafHandle);
-$("quizArea").classList.add("hidden");
-$("participantStatus").classList.remove("hidden");
-$("participantStatus").textContent="Question introuvable.";
-return;
-}
-
-if(currentQuestion?.id===found.id && $("quizArea").classList.contains("hidden")===false){
-return;
-}
-
-currentQuestion=found;
-renderQuestionForParticipant(found);
-}
-
-onValue(ref(db,"parametres/resultatsPublies"),snap=>{
-latestPublished=snap.exists()?snap.val()===true:false;
-syncParticipantView();
-},err=>showMessage(friendlyError(err),true));
-
-onValue(ref(db,"parametres/questionActive"),snap=>{
-latestActiveId=snap.exists()?snap.val():null;
-syncParticipantView();
-},err=>showMessage(friendlyError(err),true));
-
-onValue(ref(db,"questionsPublic"),snap=>{
-latestQMap=snap.exists()?snap.val():{};
-syncParticipantView();
-},err=>showMessage(friendlyError(err),true));
-
-onValue(ref(db,`reponses/${user.uid}`),snap=>{
-participantAnswers=snap.exists()?snap.val():{};
-syncParticipantView();
-},err=>showMessage(friendlyError(err),true));
-}
-
-function renderQuestionForParticipant(q){
-cancelAnimationFrame(rafHandle);
-selectedOption=null;
-saving=false;
+selectedOption=null;saving=false;
 
 const already=participantAnswers[q.id];
 $("participantStatus").classList.add("hidden");
@@ -531,230 +396,154 @@ $("qText").textContent=q.text;
 
 const container=$("optionsContainer");
 container.innerHTML="";
-
-const opts=normalizeOptions(q.options);
-opts.forEach((optText,i)=>{
+normalizeOptions(q.options).forEach((optText,i)=>{
 const btn=document.createElement("button");
-btn.type="button";
-btn.className="opt-btn";
-btn.textContent=`${LABELS[i]}. ${optText}`;
-if(already){
-btn.disabled=true;
-if(already.selectedIndex===i)btn.classList.add("selected");
-}else{
-btn.onclick=()=>{
-selectedOption=i;
-container.querySelectorAll(".opt-btn").forEach((b,k)=>{
-b.classList.toggle("selected",k===i);
-});
-};
-}
+btn.type="button";btn.className="opt-btn";btn.textContent=`${LABELS[i]}. ${optText}`;
+if(already){btn.disabled=true;if(already.selectedIndex===i)btn.classList.add("selected");}
+else{btn.onclick=()=>{selectedOption=i;container.querySelectorAll(".opt-btn").forEach((b,k)=>b.classList.toggle("selected",k===i));};}
 container.appendChild(btn);
 });
 
 if(already){
 $("submitAnswer").disabled=true;
 $("submitAnswer").textContent="Réponse enregistrée";
-$("timer").textContent="Terminé";
-$("timerBar").style.width="0%";
-$("feedbackBox").textContent=
-`Réponse enregistrée : ${already.points||0} point(s) obtenu(s).`;
+$("timer").textContent="Terminé";$("timerBar").style.width="0%";
+$("feedbackBox").textContent=`Réponse enregistrée : ${already.points||0} pt(s).`;
 $("feedbackBox").classList.remove("hidden");
 return;
 }
 
 $("submitAnswer").disabled=false;
 $("submitAnswer").textContent="Valider mon choix";
-questionStartTime=performance.now();
 
 const tick=()=>{
-const elapsed=performance.now()-questionStartTime;
+const elapsed=Math.max(0,nowSynced()-currentStartedAt);
 const remainingMs=Math.max(0,DURATION_MS-elapsed);
-const remainingSec=(remainingMs/1000).toFixed(1);
-$("timer").textContent=remainingSec+" s";
+$("timer").textContent=(remainingMs/1000).toFixed(1)+" s";
 $("timerBar").style.width=(remainingMs/DURATION_MS*100)+"%";
-
-if(remainingMs<=0){
-submitChoice(true);
-return;
-}
+if(remainingMs<=0){submitChoice(true,q);return;}
 rafHandle=requestAnimationFrame(tick);
 };
 rafHandle=requestAnimationFrame(tick);
 }
 
-async function submitChoice(timedOut=false){
-if(saving||!currentQuestion)return;
+async function submitChoice(timedOut=false,qObj=null){
+const q=qObj||questions.find(item=>`${item.id}_${currentStartedAt}`===currentLaunchKey||item.id===$("activeQuestionSelect")?.value);
+if(saving||!q)return;
 const user=auth.currentUser;
 if(!user||isAdmin())return;
+if(!timedOut && selectedOption===null){showMessage("Sélectionnez d'abord une réponse.",true);return;}
 
-if(!timedOut && selectedOption===null){
-showMessage("Sélectionnez d'abord une réponse (A, B, C ou D).",true);
-return;
-}
-
-saving=true;
-cancelAnimationFrame(rafHandle);
+saving=true;cancelAnimationFrame(rafHandle);
 $("submitAnswer").disabled=true;
 $("optionsContainer").querySelectorAll(".opt-btn").forEach(b=>b.disabled=true);
 
 try{
-const elapsedMs=Math.round(performance.now()-questionStartTime);
-const keySnap=await get(ref(db,`answerKeys/${currentQuestion.id}`));
+const elapsedMs=Math.max(0,Math.round(nowSynced()-currentStartedAt));
+const keySnap=await get(ref(db,`answerKeys/${q.id}`));
 const correctIdx=keySnap.exists()?Number(keySnap.val().correctIndex):-1;
 const isCorrect=!timedOut && selectedOption===correctIdx;
 const points=computePoints(isCorrect,elapsedMs,timedOut);
 
-const record={
-selectedIndex:selectedOption,
-isCorrect,
-points,
-elapsedMs,
-timedOut:!!timedOut,
-submittedAt:Date.now()
-};
+const record={selectedIndex:selectedOption,isCorrect,points,elapsedMs,timedOut:!!timedOut,submittedAt:nowSynced()};
+await set(ref(db,`reponses/${user.uid}/${q.id}`),record);
+participantAnswers[q.id]=record;
 
-await set(ref(db,`reponses/${user.uid}/${currentQuestion.id}`),record);
-participantAnswers[currentQuestion.id]=record;
-
-const totalScore=Object.values(participantAnswers)
-.reduce((acc,r)=>acc+(Number(r.points)||0),0);
+const totalScore=Object.values(participantAnswers).reduce((acc,r)=>acc+(Number(r.points)||0),0);
 $("participantScoreLive").textContent=`Score actuel : ${totalScore} pt`;
-
 $("submitAnswer").textContent="Réponse enregistrée";
-$("feedbackBox").textContent=
-`Choix enregistré (${points} pt(s) sur 1 000). Attendez la question suivante ou la publication finale.`;
+$("feedbackBox").textContent=`Choix enregistré (${points} pt(s) sur 1 000).`;
 $("feedbackBox").classList.remove("hidden");
 }catch(e){
-saving=false;
-$("submitAnswer").disabled=false;
+saving=false;$("submitAnswer").disabled=false;
 $("optionsContainer").querySelectorAll(".opt-btn").forEach(b=>b.disabled=false);
 showMessage(friendlyError(e),true);
 }
 }
-
 $("submitAnswer").onclick=()=>submitChoice(false);
 
 async function loadPublicLeaderboard(){
-try{
 const snap=await get(ref(db,"resultats"));
 const data=snap.exists()?snap.val():{};
-const ranked=Object.values(data)
-.filter(r=>r.published===true)
-.sort((a,b)=>b.score-a.score);
-
+const ranked=Object.values(data).filter(r=>r.published===true).sort((a,b)=>b.score-a.score);
 const maxTotal=ranked[0]?.maxScore||1000;
-
 $("quizArea").classList.add("hidden");
-$("participantStatus").classList.remove("hidden");
 $("participantStatus").textContent="Les résultats officiels REDMAS sont publiés !";
 $("participantLeaderboard").classList.remove("hidden");
-
 const root=$("publicLeaderboard");
-root.innerHTML="";
-
-if(!ranked.length){
-root.textContent="Aucun résultat disponible.";
-return;
+root.innerHTML=ranked.length
+?`<table><tr><th>Rang</th><th>Participant</th><th>Score</th></tr>${ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.score} / ${maxTotal}</td></tr>`).join("")}</table>`
+:"Aucun résultat disponible.";
 }
 
-const table=document.createElement("table");
-const head=document.createElement("tr");
-["Rang","Participant","Score"].forEach(v=>{
-const th=document.createElement("th");
-th.textContent=v;
-head.appendChild(th);
-});
-table.appendChild(head);
-
-ranked.forEach((p,i)=>{
-const tr=document.createElement("tr");
-[i+1,p.name,`${p.score} / ${maxTotal}`].forEach(v=>{
-const td=document.createElement("td");
-td.textContent=v;
-tr.appendChild(td);
-});
-table.appendChild(tr);
-});
-root.appendChild(table);
-}catch(e){showMessage(friendlyError(e),true);}
-}
-
-// ADMINISTRATION
 $("addQuestion").onclick=async()=>{
-try{
-if(!isAdmin())throw new Error("Accès administrateur requis.");
-const text=$("newQuestion").value.trim();
-const opts=[0,1,2,3].map(i=>$("opt"+i).value.trim());
-const correctIdx=Number($("correctIndex").value);
-
-if(!text||opts.some(o=>!o))throw new Error("Remplissez la question et les 4 choix.");
-
+if(!isAdmin())return;
+const text=$("newQuestion").value.trim(),opts=[0,1,2,3].map(i=>$("opt"+i).value.trim()),correctIdx=Number($("correctIndex").value);
+if(!text||opts.some(o=>!o)){showMessage("Remplissez la question et les 4 choix.",true);return;}
 const snap=await get(ref(db,"questionsPublic"));
 const existing=snap.exists()?snap.val():{};
 const count=Object.keys(existing).length;
 const id="q"+String(count+1).padStart(2,"0");
-
-const changes={};
-changes[`questionsPublic/${id}`]={text,options:opts,order:count+1};
-changes[`answerKeys/${id}`]={correctIndex:correctIdx};
-if(!existing[id] && count===0){
-changes["parametres/questionActive"]=id;
-}
-await update(ref(db),changes);
-
-$("newQuestion").value="";
-[0,1,2,3].forEach(i=>$("opt"+i).value="");
+await update(ref(db),{[`questionsPublic/${id}`]:{text,options:opts,order:count+1},[`answerKeys/${id}`]:{correctIndex:correctIdx}});
+$("newQuestion").value="";[0,1,2,3].forEach(i=>$("opt"+i).value="");
 showMessage(`Question ${count+1} enregistrée.`);
 await loadAdminData();
-}catch(e){showMessage(friendlyError(e),true);}
 };
 
 $("setActiveQuestion").onclick=async()=>{
-try{
-if(!isAdmin())throw new Error("Accès administrateur requis.");
+if(!isAdmin())return;
 const qid=$("activeQuestionSelect").value;
-if(!qid)throw new Error("Aucune question sélectionnée.");
+if(!qid)return;
+const ts=nowSynced();
 await update(ref(db),{
 "parametres/questionActive":qid,
-"parametres/questionStartedAt":Date.now()
+"parametres/questionStartedAt":ts,
+"parametres/questionLaunchId":ts,
+"parametres/resultatsPublies":false
 });
-showMessage("Question affichée sur l'écran des participants.");
+showMessage("Question lancée de manière synchronisée pour tous les participants.");
 await loadAdminData();
-}catch(e){showMessage(friendlyError(e),true);}
 };
 
 $("resetExam").onclick=async()=>{
-try{
-if(!isAdmin())throw new Error("Accès administrateur requis.");
+if(!isAdmin()||!confirm("Réinitialiser toutes les réponses et le classement ?"))return;
 await update(ref(db),{
-reponses:null,
-resultats:null,
+reponses:null,resultats:null,
 "parametres/resultatsPublies":false,
 "parametres/questionActive":null,
-"parametres/questionStartedAt":null
+"parametres/questionStartedAt":null,
+"parametres/questionLaunchId":null
 });
 showMessage("Réponses et classement réinitialisés.");
 await loadAdminData();
-}catch(e){showMessage(friendlyError(e),true);}
+};
+
+$("purgeParticipants").onclick=async()=>{
+if(!isAdmin()||!confirm("Supprimer définitivement tous les anciens participants, leurs réponses et leurs résultats ?"))return;
+await update(ref(db),{participants:null,reponses:null,resultats:null});
+showMessage("Tous les anciens participants ont été supprimés.");
+await loadAdminData();
 };
 
 $("refreshAdmin").onclick=loadAdminData;
 
+async function deleteParticipant(uid,name){
+if(!isAdmin()||!confirm(`Supprimer le participant "${name}" ainsi que ses réponses ?`))return;
+await update(ref(db),{
+[`participants/${uid}`]:null,
+[`reponses/${uid}`]:null,
+[`resultats/${uid}`]:null
+});
+showMessage(`Participant "${name}" supprimé.`);
+await loadAdminData();
+}
+
 async function loadAdminData(){
-try{
-if(!isAdmin())throw new Error("Accès administrateur requis.");
-
 const [pSnap,qSnap,rSnap,keySnap,pubSnap,resSnap,activeSnap]=await Promise.all([
-get(ref(db,"participants")),
-get(ref(db,"questionsPublic")),
-get(ref(db,"reponses")),
-get(ref(db,"answerKeys")),
-get(ref(db,"parametres/resultatsPublies")),
-get(ref(db,"resultats")),
-get(ref(db,"parametres/questionActive"))
+get(ref(db,"participants")),get(ref(db,"questionsPublic")),get(ref(db,"reponses")),
+get(ref(db,"answerKeys")),get(ref(db,"parametres/resultatsPublies")),
+get(ref(db,"resultats")),get(ref(db,"parametres/questionActive"))
 ]);
-
 const participants=pSnap.exists()?pSnap.val():{};
 const qs=qSnap.exists()?qSnap.val():{};
 const responses=rSnap.exists()?rSnap.val():{};
@@ -762,138 +551,75 @@ const keys=keySnap.exists()?keySnap.val():{};
 const published=pubSnap.val()===true;
 const activeId=activeSnap.val()||"";
 
-const orderedQuestions=Object.entries(qs)
-.sort((a,b)=>(a[1].order||0)-(b[1].order||0));
-
-const sel=$("activeQuestionSelect");
-sel.innerHTML="";
-orderedQuestions.forEach(([qid,q],idx)=>{
+const ordered=Object.entries(qs).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+const sel=$("activeQuestionSelect");sel.innerHTML="";
+ordered.forEach(([qid,q],idx)=>{
 const opt=document.createElement("option");
-opt.value=qid;
-opt.textContent=`Q${idx+1} : ${q.text}`;
+opt.value=qid;opt.textContent=`Q${idx+1} : ${q.text}`;
 if(qid===activeId)opt.selected=true;
 sel.appendChild(opt);
 });
 
-const activeQObj=orderedQuestions.find(([qid])=>qid===activeId)?.[1];
-const preview=$("adminLivePreview");
-if(activeQObj){
-const cIdx=keys[activeId]?.correctIndex;
-const optsHtml=normalizeOptions(activeQObj.options)
-.map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(cIdx)===i?"<strong>(Bonne réponse)</strong>":""}</li>`)
-.join("");
-preview.innerHTML=`<strong>Question active :</strong> ${activeQObj.text}<ol style="margin:6px 0 0 18px;list-style:none;padding:0">${optsHtml}</ol>`;
-}else{
-preview.textContent="Aucune question active pour le moment.";
-}
+const activeQ=ordered.find(([qid])=>qid===activeId)?.[1];
+$("adminLivePreview").innerHTML=activeQ
+?`<strong>Question active :</strong> ${activeQ.text}<ul style="margin:6px 0 0 18px;padding:0">${normalizeOptions(activeQ.options).map((o,i)=>`<li>${LABELS[i]}. ${o} ${Number(keys[activeId]?.correctIndex)===i?"<strong>(Bonne réponse)</strong>":""}</li>`).join("")}</ul>`
+:"Aucune question active.";
 
-$("publicationStatus").textContent=published
-?"Les résultats ont été publiés."
-:"Les résultats ne sont pas encore publiés.";
+$("publicationStatus").textContent=published?"Les résultats ont été publiés.":"Les résultats ne sont pas encore publiés.";
+
+const qsList=ordered.map(([id,v])=>({id,...v}));
+const maxTotal=qsList.length*MAX_POINTS;
+const ranked=Object.entries(participants).map(([uid,p])=>({
+uid,
+name:p.name||p.email||uid,
+email:p.email||"",
+score:computeTotalScore(uid,responses,qsList),
+answered:qsList.filter(q=>!!responses[uid]?.[q.id]).length
+})).sort((a,b)=>b.score-a.score);
 
 const root=$("adminData");
 root.innerHTML="";
-
-const qsList=orderedQuestions.map(([id,v])=>({id,...v}));
-const entries=Object.entries(participants);
-
-if(!entries.length){
-root.textContent="Aucun participant inscrit.";
-}else{
-const maxTotal=qsList.length*MAX_POINTS;
-entries.forEach(([uid,p])=>{
-const section=document.createElement("div");
-section.className="item";
-
-const total=computeTotalScore(uid,responses,qsList);
-const answeredCount=qsList.filter(q=>!!responses[uid]?.[q.id]).length;
-
-section.innerHTML=`
-<h3>${p.name||p.email||uid}</h3>
-<div class="muted small">${p.email||""}</div>
-<p><strong>Score calculé :</strong> ${total} / ${maxTotal} pts (${answeredCount}/${qsList.length} réponse(s))</p>
-`;
-root.appendChild(section);
-});
-}
-
-renderLeaderboard(resSnap.exists()?resSnap.val():{});
-}catch(e){showMessage(friendlyError(e),true);}
-}
-
-function renderLeaderboard(results){
-const root=$("leaderboard");
-root.innerHTML="";
-const ranked=Object.values(results)
-.filter(r=>r.published===true)
-.sort((a,b)=>b.score-a.score);
-
-if(!ranked.length){
-root.textContent="Aucun résultat publié.";
-return;
-}
-
-const maxTotal=ranked[0]?.maxScore||1000;
+if(!ranked.length){root.textContent="Aucun participant inscrit.";}
+else{
 const table=document.createElement("table");
-const head=document.createElement("tr");
-["Rang","Participant","Score"].forEach(v=>{
-const th=document.createElement("th");
-th.textContent=v;
-head.appendChild(th);
-});
-table.appendChild(head);
-
+table.innerHTML="<tr><th>Rang</th><th>Participant</th><th>Score</th><th>Réponses</th><th>Action</th></tr>";
 ranked.forEach((p,i)=>{
 const tr=document.createElement("tr");
-[i+1,p.name,`${p.score} / ${maxTotal}`].forEach(v=>{
-const td=document.createElement("td");
-td.textContent=v;
-tr.appendChild(td);
-});
+tr.innerHTML=`<td>${i+1}</td><td>${p.name}<div class="muted small">${p.email}</div></td><td><strong>${p.score}</strong> / ${maxTotal}</td><td>${p.answered}/${qsList.length}</td><td></td>`;
+const btn=document.createElement("button");
+btn.className="danger";btn.textContent="Supprimer";
+btn.onclick=()=>deleteParticipant(p.uid,p.name);
+tr.lastChild.appendChild(btn);
 table.appendChild(tr);
 });
 root.appendChild(table);
 }
 
+const res=resSnap.exists()?resSnap.val():{};
+const pubRanked=Object.values(res).filter(r=>r.published===true).sort((a,b)=>b.score-a.score);
+$("leaderboard").innerHTML=pubRanked.length
+?`<table><tr><th>Rang</th><th>Participant</th><th>Score</th></tr>${pubRanked.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.score} / ${p.maxScore||maxTotal}</td></tr>`).join("")}</table>`
+:"Aucun résultat publié.";
+}
+
 $("publishResults").onclick=async()=>{
-try{
-if(!isAdmin())throw new Error("Accès administrateur requis.");
-
-const [pSnap,qSnap,rSnap]=await Promise.all([
-get(ref(db,"participants")),
-get(ref(db,"questionsPublic")),
-get(ref(db,"reponses"))
-]);
-
+if(!isAdmin())return;
+const [pSnap,qSnap,rSnap]=await Promise.all([get(ref(db,"participants")),get(ref(db,"questionsPublic")),get(ref(db,"reponses"))]);
 const participants=pSnap.exists()?pSnap.val():{};
 const qs=qSnap.exists()?qSnap.val():{};
 const responses=rSnap.exists()?rSnap.val():{};
 const qsList=Object.entries(qs).map(([id,v])=>({id,...v}));
 const maxScore=Math.max(MAX_POINTS,qsList.length*MAX_POINTS);
-
 const entries=Object.entries(participants);
-if(!entries.length)throw new Error("Aucun participant inscrit.");
-
+if(!entries.length){showMessage("Aucun participant inscrit.",true);return;}
 const results={};
 for(const [uid,p] of entries){
-results[uid]={
-name:p.name||p.email||"Participant",
-score:computeTotalScore(uid,responses,qsList),
-maxScore,
-published:true,
-publishedAt:Date.now()
-};
+results[uid]={name:p.name||p.email||"Participant",score:computeTotalScore(uid,responses,qsList),maxScore,published:true,publishedAt:nowSynced()};
 }
-
-await update(ref(db),{
-resultats:results,
-"parametres/resultatsPublies":true
-});
-
-showMessage("Le résultat final REDMAS est publié et affiché !");
+await update(ref(db),{resultats:results,"parametres/resultatsPublies":true});
+showMessage("Résultat final publié.");
 await loadAdminData();
-}catch(e){showMessage(friendlyError(e),true);}
 };
 </script>
 </body>
-</html>
+</html>{
