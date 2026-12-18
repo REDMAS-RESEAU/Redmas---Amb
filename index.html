@@ -20,9 +20,9 @@ position:relative;min-height:100vh;overflow-x:hidden
 }
 body::before{
 content:"";position:fixed;inset:0;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23f28c00' stroke-width='10' opacity='0.09'%3E%3Ccircle cx='160' cy='140' r='108'/%3E%3Ccircle cx='160' cy='140' r='84'/%3E%3Ccircle cx='160' cy='140' r='60'/%3E%3Ccircle cx='160' cy='140' r='36'/%3E%3Ccircle cx='160' cy='140' r='14'/%3E%3C/g%3E%3Cpolygon points='85,68 168,142 158,34' fill='%23f28c00' opacity='0.09'/%3E%3Ctext x='160' y='288' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='38' letter-spacing='6' fill='%23102b50' opacity='0.08'%3EREDMAS%3C/text%3E%3C/svg%3E");
-background-repeat:no-repeat;background-position:center 55%;
-background-size:min(72vw,520px);pointer-events:none;z-index:0
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23f28c00' stroke-width='8' opacity='0.12'%3E%3Ccircle cx='180' cy='150' r='96'/%3E%3Ccircle cx='180' cy='150' r='70'/%3E%3Ccircle cx='180' cy='150' r='44'/%3E%3Ccircle cx='180' cy='150' r='16'/%3E%3C/g%3E%3Cpolygon points='108,82 188,154 178,46' fill='%23f28c00' opacity='0.12'/%3E%3Ctext x='180' y='304' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='34' letter-spacing='5' fill='%23102b50' opacity='0.11'%3EREDMAS%3C/text%3E%3C/svg%3E");
+background-repeat:repeat;background-size:280px 280px;
+pointer-events:none;z-index:0
 }
 header,main{position:relative;z-index:1}
 header{background:var(--navy);color:white;padding:20px 16px;border-bottom:5px solid var(--orange)}
@@ -30,7 +30,18 @@ header{background:var(--navy);color:white;padding:20px 16px;border-bottom:5px so
 .brand{font-weight:900;letter-spacing:2px;color:#ffad32;font-size:26px}
 .sub{font-weight:700}
 main{max-width:980px;margin:24px auto;padding:0 16px}
-.card{background:rgba(255,255,255,0.95);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #102b500c}
+.card,.question{
+position:relative;overflow:hidden;
+background:rgba(255,255,255,0.94)
+}
+.card::before,.question::before{
+content:"";position:absolute;inset:0;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23f28c00' stroke-width='6' opacity='0.08'%3E%3Ccircle cx='130' cy='112' r='68'/%3E%3Ccircle cx='130' cy='112' r='44'/%3E%3Ccircle cx='130' cy='112' r='16'/%3E%3C/g%3E%3Ctext x='130' y='224' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='26' letter-spacing='4' fill='%23102b50' opacity='0.07'%3EREDMAS%3C/text%3E%3C/svg%3E");
+background-repeat:repeat;background-size:220px 220px;
+pointer-events:none;z-index:0
+}
+.card>*,.question>*{position:relative;z-index:1}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #102b500c}
 h1,h2,h3{color:var(--navy);line-height:1.2}
 h1{font-size:25px}h2{font-size:20px;margin-top:0}
 label{display:block;font-weight:650;margin:12px 0 5px}
@@ -40,20 +51,21 @@ button{border:0;border-radius:9px;padding:12px 16px;font:inherit;font-weight:750
 button.secondary{background:var(--navy);color:white}
 button.light{background:#e8eef6;color:var(--navy)}
 button.danger{background:var(--danger);color:#fff}
-button:disabled{opacity:.75;cursor:not-allowed}
+button:disabled{opacity:.8;cursor:not-allowed}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:210px}
 .hidden{display:none!important}.muted{color:var(--muted)}
 .notice{padding:12px;border-radius:10px;background:#fff6e8;border:1px solid #f6d6a7;color:#744300;margin:10px 0}
 .error{background:#fff0f0;border-color:#ffcaca;color:#9b1c1c}
 .success{background:#edfff4;border-color:#b9ebca;color:#176536}
+.answer-reveal{padding:14px;border-radius:12px;background:#dcfce7;border:2px solid var(--ok);color:#14532d;font-weight:750;margin:12px 0}
 .pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e8eef6;color:var(--navy);font-size:13px;font-weight:700}
-.question{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#fff}
+.question{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
 .options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
 .opt-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:0;padding:14px;border:2px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:11px}
 .opt-btn.selected{border-color:var(--navy);background:#e8eef6}
 .opt-btn.correct-reveal{border-color:var(--ok);background:#dcfce7;color:#14532d;font-weight:800}
 .opt-btn.wrong-reveal{border-color:var(--danger);background:#fee2e2;color:#7f1d1d}
-.check-badge{color:var(--ok);font-weight:900;font-size:18px;margin-left:8px}
+.check-badge{color:var(--ok);font-weight:900;font-size:20px;margin-left:8px}
 .timer{font-size:22px;font-weight:900;color:var(--orange)}
 .bar{height:10px;background:#e5eaf1;border-radius:10px;overflow:hidden;margin-top:8px}
 .bar>div{height:100%;background:var(--orange);width:100%;transition:width .2s linear}
@@ -130,6 +142,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
 <div class="muted small">Répondez en même temps que tous les participants avant la fin des 30 secondes.</div>
 <div id="optionsContainer" class="options-grid"></div>
 </div>
+<div id="revealBox" class="answer-reveal hidden"></div>
 <div id="feedbackBox" class="notice hidden"></div>
 <button id="submitAnswer">Valider mon choix</button>
 </div>
@@ -498,7 +511,7 @@ show("participantPanel");
 try{
 const profile=await get(ref(db,"participants/"+user.uid));
 $("participantName").textContent=profile.exists()?profile.val().name:"Participant";
-startParticipantSync(user);
+tParticipantSync(user);
 }catch(e){showMessage(friendlyError(e),true);}
 });
 
@@ -531,6 +544,7 @@ cancelAnimationFrame(rafHandle);
 currentLaunchKey=null;
 currentQuestion=null;
 revealedForLaunchKey=null;
+$("revealBox").classList.add("hidden");
 $("quizArea").classList.add("hidden");
 $("participantStatus").classList.remove("hidden");
 $("participantStatus").textContent="En attente du lancement de la question par l'administrateur…";
@@ -561,12 +575,20 @@ onValue(ref(db,`reponses/${user.uid}`),s=>{participantAnswers=s.val()||{};render
 async function revealCorrectAnswer(q,launchKey,userPicked=null){
 if(!q||revealedForLaunchKey===launchKey)return;
 revealedForLaunchKey=launchKey;
+const opts=normalizeOptions(q.options);
 const buttons=Array.from($("optionsContainer").querySelectorAll(".opt-btn"));
 buttons.forEach(b=>b.disabled=true);
 
+let correctIdx=-1;
 try{
 const keySnap=await get(ref(db,`answerKeys/${q.id}/correctIndex`));
-const correctIdx=keySnap.exists()?Number(keySnap.val()):-1;
+if(keySnap.exists())correctIdx=Number(keySnap.val());
+}catch(_){}
+
+if(!Number.isInteger(correctIdx)||correctIdx<0||correctIdx>=opts.length){
+correctIdx=Number(q.correctIndex);
+}
+
 buttons.forEach((btn,i)=>{
 btn.classList.remove("correct-reveal","wrong-reveal");
 const oldBadge=btn.querySelector(".check-badge");
@@ -581,13 +603,15 @@ btn.appendChild(badge);
 btn.classList.add("wrong-reveal");
 }
 });
-const label=Number.isInteger(correctIdx)&&LABELS[correctIdx]?`Choix ${LABELS[correctIdx]}`:"disponible";
-$("feedbackBox").textContent=`Temps écoulé — Bonne réponse officielle : ${label} (✓).`;
-$("feedbackBox").classList.remove("hidden");
-}catch(e){
-$("feedbackBox").textContent="Temps écoulé. Vérifiez la règle de lecture sur answerKeys pour afficher le crochet vert.";
-$("feedbackBox").classList.remove("hidden");
+
+const revealBox=$("revealBox");
+if(Number.isInteger(correctIdx)&&correctIdx>=0&&correctIdx<opts.length){
+const letter=LABELS[correctIdx];
+revealBox.innerHTML=`Bonne réponse : <strong>${letter}</strong> <span class="check-badge">✓</span> — ${opts[correctIdx]}`;
+}else{
+revealBox.textContent="Temps écoulé — Bonne réponse indisponible.";
 }
+revealBox.classList.remove("hidden");
 }
 
 function renderQuestion(q,launchKey){
@@ -598,6 +622,7 @@ const already=participantAnswers?.[q.id]||null;
 $("participantStatus").classList.add("hidden");
 $("quizArea").classList.remove("hidden");
 $("feedbackBox").classList.add("hidden");
+$("revealBox").classList.add("hidden");
 
 const idx=questions.findIndex(item=>item.id===q.id);
 $("qProgress").textContent=`Question ${idx>=0?idx+1:1} / ${Math.max(questions.length,1)}`;
@@ -624,16 +649,23 @@ container.appendChild(btn);
 });
 
 const remainingAtStart=DURATION_MS-Math.max(0,nowSynced()-currentStartedAt);
-if(already || remainingAtStart<=0){
+if(remainingAtStart<=0){
 $("submitAnswer").disabled=true;
-$("submitAnswer").textContent=already?"Réponse enregistrée":"Temps écoulé";
+$("submitAnswer").textContent="Temps écoulé";
 $("timer").textContent="0.0 s";$("timerBar").style.width="0%";
 revealCorrectAnswer(q,launchKey,already?.selectedIndex ?? null);
 return;
 }
 
+if(already){
+$("submitAnswer").disabled=true;
+$("submitAnswer").textContent="Réponse enregistrée";
+$("feedbackBox").textContent="Réponse enregistrée. La bonne réponse avec le crochet vert (✓) s'affichera à la fin du chronomètre.";
+$("feedbackBox").classList.remove("hidden");
+}else{
 $("submitAnswer").disabled=false;
 $("submitAnswer").textContent="Valider mon choix";
+}
 
 const tick=()=>{
 const elapsed=Math.max(0,nowSynced()-currentStartedAt);
@@ -661,7 +693,7 @@ if(!user||isAdmin())return;
 if(timedOut)return;
 if(selectedOption===null){showMessage("Sélectionnez d'abord une réponse.",true);return;}
 
-saving=true;cancelAnimationFrame(rafHandle);
+saving=true;
 $("submitAnswer").disabled=true;
 $("optionsContainer").querySelectorAll(".opt-btn").forEach(b=>b.disabled=true);
 
@@ -679,7 +711,7 @@ participantAnswers[q.id]=record;
 const answeredCount=Object.keys(participantAnswers).length;
 $("participantScoreLive").textContent=`Réponses enregistrées : ${answeredCount}`;
 $("submitAnswer").textContent="Réponse enregistrée";
-$("feedbackBox").textContent="Choix enregistré. Le crochet vert (✓) apparaîtra à la fin du chronomètre.";
+$("feedbackBox").textContent="Choix enregistré. La bonne réponse avec le crochet vert (✓) s'affichera à la fin du chronomètre.";
 $("feedbackBox").classList.remove("hidden");
 }catch(e){
 saving=false;$("submitAnswer").disabled=false;
